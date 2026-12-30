@@ -13,28 +13,59 @@
 
 ---
 
-## Ringkasan Ekosistem VELORA
+## Unduh Installer Langsung (GitHub Releases)
 
-**VELORA** adalah ekosistem transaksi **POS *offline-first***, manajemen bisnis (**Lite** untuk UMKM & **Pro** untuk multi-outlet/manufaktur ringan), serta pemantauan **PBJT (Pajak Barang dan Jasa Tertentu)** dengan arsitektur **3-Lapis Hub-and-Spoke**:
+Tidak perlu build dari kode sumber jika hanya ingin langsung memasang aplikasi. Unduh installer resmi terbaru langsung dari halaman **GitHub Releases**:
 
-1. **VELORA POS (Kasir Client — Mobile/Tablet):** Smart Checkout, Shift & Kas Kecil, Open Bill, Split Bill, **QRIS Dinamis EMVCo offline** (CRC16-CCITT), cetak struk thermal 58mm/80mm & WhatsApp, Guardrail Void/Refund dengan PIN Owner, serta antrean sinkronisasi lokal.
-2. **VELORA Owner Hub (Server Kasir Lokal — Desktop & Mobile):** Database SQLite lokal (`WAL` mode), Embedded Axum LAN Server (`:8420`) + mDNS auto-discovery, QR Pairing & Revoke kasir, Manajemen **Lite** & **Pro**, serta **VELORA TAX** (Tax Wallet PBJT & *Selective Sync* dengan **0% kebocoran data privat Owner**).
-3. **VELORA GOV & INSIGHT (Server Utama Pemerintah Daerah):** Backend Rust Axum + PostgreSQL (`velora-gov-server`) dan Command Center Web (`velora-gov-web`) dengan RBAC JWT, analitik realisasi PBJT *real-time*, deteksi anomali kepatuhan, dan *Immutable Audit Trail*.
+👉 **[Unduh VELORA v1.0.0 di GitHub Releases](https://github.com/RDN-DevAPP/VELORA/releases/latest)**
 
----
+| Platform | Format Installer | Peran yang Didukung |
+| :--- | :--- | :--- |
+| **Windows (x64)** | `.exe` (NSIS) / `.msi` | Owner Hub (Server Kasir + POS) |
+| **macOS** | `.dmg` | Owner Hub (Server Kasir + POS) |
+| **Linux** | `.deb` / `.AppImage` | Owner Hub (Server Kasir + POS) |
+| **Android (Tablet & HP)** | `.apk` | **Kasir (Client)** & **Owner Hub Mobile** |
 
-## Prasyarat Instalasi
-
-Pastikan perangkat Anda sudah terpasang:
-- **Git**
-- **Node.js v20+ / v22+** (`npm`)
-- **Rust Toolchain** (`rustc` & `cargo` — install via [rustup.rs](https://rustup.rs/))
-- **Windows:** Visual Studio Build Tools 2022 (workload *Desktop development with C++*)
-- **Docker & Docker Compose v2** *(opsional — diperlukan jika ingin menjalankan PostgreSQL / Server Pemda)*
+*(Installer dibangun & dipublikasikan otomatis oleh GitHub Actions saat rilis tag `v*` di-push.)*
 
 ---
 
-## Cara Install & Menjalankan Langsung
+## Arsitektur Koneksi (Offline-First & Fleksibel)
+
+Aplikasi **VELORA** dirancang **tidak bergantung pada internet** agar kasir tetap lancar bertransaksi saat jaringan mati:
+
+```
+┌─────────────────────────┐        Wi-Fi / LAN Lokal        ┌─────────────────────────┐
+│   KASIR CLIENT (POS)    │ ──────────────────────────────► │   OWNER HUB (Lokal)     │
+│   Android / iOS Tablet  │  QR Pairing & Sync Offline-First│   Desktop / Mobile      │
+└─────────────────────────┘                                 │   • SQLite WAL + POS    │
+                                                            │   • Manajemen Lite & Pro│
+                                                            │   • Buku Kas (Privat)   │
+                                                            └───────────┬─────────────┘
+                                                                        │ Selective Sync (Internet)
+                                                                        │ HANYA Transaksi & PBJT
+                                                                        ▼
+                                                            ┌─────────────────────────┐
+                                                            │  SERVER UTAMA PEMDA     │
+                                                            │  VELORA GOV & INSIGHT   │
+                                                            └─────────────────────────┘
+```
+
+### Pilihan Mode Koneksi Kasir & Owner:
+1. **Mode Hub-and-Spoke (Rekomendasi Multi-Kasir):**
+   - Perangkat **Kasir Client** terhubung ke **Owner Hub** melalui Wi-Fi / LAN lokal (atau IP/domain Owner Hub).
+   - **Owner Hub** menyimpan seluruh data lokal dan secara berkala mengirim **hanya data transaksi & PBJT** (*Selective Sync*) ke **Server Utama Pemda** (jika ditautkan).
+2. **Mode Langsung / Standalone (1 Perangkat):**
+   - Satu perangkat **Owner Hub** dapat langsung membuka layar **VELORA POS** (`/pos`) untuk melayani kasir sekaligus terhubung langsung ke **Server Utama Pemda** (`/server-sync`) tanpa perlu perangkat perantara tambahan.
+
+---
+
+## Cara Install dari Source Code (Developer)
+
+### Prasyarat
+- **Git**, **Node.js v20+/v22+**, **Rust Toolchain** ([rustup.rs](https://rustup.rs/))
+- **Windows:** Visual Studio Build Tools 2022 (*Desktop development with C++*)
+- **Docker & Docker Compose v2** *(untuk menjalankan PostgreSQL & Server Pemda)*
 
 ### 1. Clone Repository
 ```bash
@@ -42,63 +73,49 @@ git clone https://github.com/RDN-DevAPP/VELORA.git
 cd VELORA
 ```
 
-### 2. Install & Jalankan Aplikasi VELORA (Owner Hub & Kasir POS)
+### 2. Jalankan Aplikasi VELORA (Owner Hub & Kasir POS)
 ```bash
-# Install dependensi frontend
 npm install
-
-# Jalankan aplikasi desktop Tauri v2 (mode development)
 npm run tauri dev
 ```
 
-### 3. Build Installer Siap Pasang (Windows / macOS / Linux / Android)
+### 3. Build Installer Lokal
 ```bash
-# Build installer Desktop (.exe/.msi di Windows, .dmg di macOS, .deb/.AppImage di Linux)
+# Desktop (Windows .exe/.msi, macOS .dmg, Linux .deb/.AppImage)
 npm run tauri build
-```
-> Hasil installer Windows berada di `src-tauri/target/release/bundle/nsis/` (`.exe`) dan `src-tauri/target/release/bundle/msi/` (`.msi`).
 
-Untuk build **Android APK**:
-```bash
+# Android (.apk)
 npx tauri android init
 npx tauri android build --apk
 ```
 
----
+### 4. Jalankan Server Utama Pemda (`velora-gov-server` & `velora-gov-web`)
 
-### 4. Install & Jalankan Server Utama Pemda (`velora-gov-server` & `velora-gov-web`)
-
-#### Opsi A — Langsung 1 Perintah untuk Produksi (Docker Compose)
+#### Produksi (1 Perintah via Docker Compose)
 ```bash
-# 1. Salin dan sesuaikan variabel produksi (password DB, JWT_SECRET, domain)
 cp .env.prod.example .env
-
-# 2. Jalankan PostgreSQL + Backend API + Command Center Web (Nginx)
+# Edit .env (isi POSTGRES_PASSWORD, JWT_SECRET, PUBLIC_BASE_URL, CORS_ALLOWED_ORIGINS)
 docker compose -f docker-compose.prod.yml up -d --build
 ```
-Akses Command Center **VELORA GOV & INSIGHT** di `http://localhost` (atau domain Anda).
 
-#### Opsi B — Mode Development Lokal
-**Terminal 1 — PostgreSQL & Backend API (`velora-gov-server`):**
+#### Development Lokal
 ```bash
+# Terminal 1 — PostgreSQL & Backend API (:8080)
 cd velora-gov-server
 docker compose up -d
 cp .env.example .env
 cargo run
-```
-**Terminal 2 — Dashboard Web Pemda (`velora-gov-web`):**
-```bash
+
+# Terminal 2 — Command Center Web (:5175)
 cd velora-gov-web
 npm install
 npm run dev
 ```
-Buka **`http://localhost:5175`** dan login dengan akun Super Admin default:
-- **Email:** `admin@pemda.go.id`
-- **Password:** `velora2026`
+Login default Super Admin di `http://localhost:5175`: **`admin@pemda.go.id`** / **`velora2026`**.
 
 ---
 
 ## Dokumentasi Lengkap
-- [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Panduan deployment server Pemda, backup otomatis PostgreSQL, build Multi-OS, dan SOP Onboarding lapangan.
+- [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Panduan deployment server Pemda, backup PostgreSQL, build Multi-OS, dan SOP lapangan.
 - [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) — Audit keamanan, privasi *Selective Sync*, RBAC, dan hardening backend.
 - [CHANGELOG.md](./CHANGELOG.md) — Catatan rilis lengkap Fase 1–8 (`v1.0.0`).

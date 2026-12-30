@@ -1,4 +1,4 @@
-name: VELORA Multi-OS Release (v1.0.0)
+name: VELORA Multi-OS Release
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify-tests:
     name: Run Rust & Frontend Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
           - platform: windows-latest
             args: ''
           - platform: macos-latest
-            args: '--target universal-apple-darwin'
+            args: ''
           - platform: ubuntu-22.04
             args: ''
     runs-on: ${{ matrix.platform }}
@@ -52,8 +52,6 @@ jobs:
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'
         run: |
@@ -61,22 +59,29 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - name: Install frontend dependencies
         run: npm ci
-      - name: Build Tauri Desktop Installer & Upload to GitHub Releases
+      - name: Build Tauri Desktop Installer & Publish to GitHub Releases
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'VELORA ${{ github.ref_name }}'
-          releaseBody: 'Installer resmi VELORA Multi-OS (Windows .exe/.msi, macOS .dmg, Linux .deb/.AppImage) dan Android .apk.'
-          releaseDraft: true
+          releaseBody: |
+            ## VELORA ${{ github.ref_name }} — Installer Multi-OS Siap Unduh
+            - **Windows:** `.exe` (NSIS) & `.msi`
+            - **macOS:** `.dmg`
+            - **Linux:** `.deb` & `.AppImage`
+            - **Android:** `.apk`
+
+            Lihat panduan instalasi & alur koneksi (Kasir ↔ Owner Hub ↔ Server Pemda) di `README.md`.
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
 
   build-android:
-    name: Build Android APK
-    needs: verify-tests
-    runs-on: ubuntu-latest
+    name: Build Android APK & Attach to Release
+    needs: build-desktop
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,15 +97,18 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi
       - name: Install Android NDK
         run: sdkmanager "ndk;26.3.11579264"
-      - name: Install dependencies & build APK
+      - name: Install dependencies & build Android APK
         env:
           NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
         run: |
           npm ci
           npx tauri android init --ci || true
           npx tauri android build --apk
-      - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Attach Android APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          name: velora-android-apk
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          tag_name: ${{ github.ref_name }}
+          files: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk

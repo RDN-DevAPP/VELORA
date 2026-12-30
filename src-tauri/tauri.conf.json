@@ -30,7 +30,7 @@
     "category": "Business",
     "shortDescription": "Offline-First POS, Manajemen Bisnis & Pemantauan PBJT",
     "longDescription": "VELORA adalah ekosistem transaksi POS offline-first berarsitektur Hub-and-Spoke dengan Manajemen Bisnis Lite & Pro, QRIS Dinamis EMVCo, serta Selective Sync PBJT ke Pemerintah Daerah.",
-    "targets": ["nsis", "msi", "dmg", "app", "deb", "appimage"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
