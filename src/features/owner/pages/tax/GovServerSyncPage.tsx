@@ -8,11 +8,12 @@ import {
   KeyRound,
   Landmark,
   Link2,
+  QrCode,
   RefreshCw,
   ShieldCheck,
   Unlink,
 } from 'lucide-react';
-import { Badge, Button, Card, Input, Modal } from '@/components/ui';
+import { Badge, Button, Card, Input, Modal, QrScannerModal } from '@/components/ui';
 import {
   ipcGetGovSyncStatus,
   ipcListSyncOutboxLogs,
@@ -55,6 +56,61 @@ export const GovServerSyncPage: React.FC = () => {
 
   // Data Inspector Modal
   const [inspectItem, setInspectItem] = useState<SyncOutboxLogDto | null>(null);
+
+  // Modal Scan QR Server Pemda
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
+
+  const handleGovQrDecoded = (rawText: string): string | null => {
+    try {
+      if (rawText.startsWith('http://') || rawText.startsWith('https://') || rawText.startsWith('mock://')) {
+        try {
+          const u = new URL(rawText);
+          const tokenParam = u.searchParams.get('token') || u.searchParams.get('api_token') || '';
+          const npwpdParam = u.searchParams.get('npwpd') || '';
+          const sectorParam = u.searchParams.get('sector') || u.searchParams.get('pbjt_sector') || '';
+          const cleanUrl = `${u.origin}${u.pathname === '/' ? '' : u.pathname}`;
+          setServerUrl(rawText.startsWith('mock://') ? rawText : cleanUrl);
+          if (tokenParam) setApiToken(tokenParam);
+          if (npwpdParam) setNpwpd(npwpdParam);
+          if (sectorParam && PBJT_SECTORS.includes(sectorParam)) setPbjtSector(sectorParam);
+        } catch {
+          setServerUrl(rawText);
+        }
+        setInfoMsg('Data koneksi Server Pemda berhasil diisi dari QR Code. Periksa lalu klik Hubungkan.');
+        return null;
+      }
+
+      const parsed = JSON.parse(rawText) as {
+        serverUrl?: string;
+        server_url?: string;
+        url?: string;
+        apiToken?: string;
+        api_token?: string;
+        token?: string;
+        npwpd?: string;
+        pbjtSector?: string;
+        pbjt_sector?: string;
+        sector?: string;
+      };
+
+      const url = parsed.serverUrl || parsed.server_url || parsed.url || '';
+      if (!url) {
+        return 'Payload QR Server Pemda tidak memiliki field url / serverUrl.';
+      }
+      setServerUrl(url);
+      const token = parsed.apiToken || parsed.api_token || parsed.token || '';
+      if (token) setApiToken(token);
+      if (parsed.npwpd) setNpwpd(parsed.npwpd);
+      const sector = parsed.pbjtSector || parsed.pbjt_sector || parsed.sector || '';
+      if (sector && PBJT_SECTORS.includes(sector)) {
+        setPbjtSector(sector);
+      }
+      setInfoMsg('Data koneksi Server Pemda berhasil diisi dari QR Code. Periksa lalu klik Hubungkan.');
+      return null;
+    } catch {
+      return 'Format QR tidak valid. Gunakan QR JSON konfigurasi atau URL Server Pemda.';
+    }
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -231,11 +287,22 @@ export const GovServerSyncPage: React.FC = () => {
 
       {/* Form Pairing Server Pemda */}
       <Card elevated padding="lg">
-        <div className="flex items-center gap-2 mb-4">
-          <Landmark className="h-5 w-5 text-velora-blue" />
-          <h3 className="font-display text-base font-extrabold text-velora-navy">
-            Konfigurasi Pairing Server Pemda
-          </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <Landmark className="h-5 w-5 text-velora-blue shrink-0" />
+            <h3 className="font-display text-base font-extrabold text-velora-navy">
+              Konfigurasi Pairing Server Pemda
+            </h3>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            leftIcon={<QrCode className="h-4 w-4 text-velora-teal" />}
+            onClick={() => setQrScannerOpen(true)}
+          >
+            Scan QR Server
+          </Button>
         </div>
 
         <form onSubmit={handlePair} className="space-y-4">
@@ -478,6 +545,15 @@ export const GovServerSyncPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+      {/* Modal Scan QR Server Pemda */}
+      <QrScannerModal
+        open={qrScannerOpen}
+        onClose={() => setQrScannerOpen(false)}
+        title="Scan QR Koneksi Server Pemda"
+        description="Pindai QR konfigurasi dari Bapenda/Pemda (JSON atau URL) untuk mengisi form secara otomatis."
+        manualPlaceholder='{"serverUrl":"https://api-velora.pemda.go.id","apiToken":"...","npwpd":"P.1.0001234.01.02","pbjtSector":"Makanan & Minuman"}'
+        onDecoded={handleGovQrDecoded}
+      />
     </div>
   );
 };

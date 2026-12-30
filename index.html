@@ -2,7 +2,7 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/png" href="/velora-mark.png" />
     <title>VELORA — Smart Transactions, Smarter Regions</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,8 +23,8 @@
       })();
     </script>
   </head>
-  <body class="bg-velora-cloud text-velora-navy dark:text-slate-100 antialiased selection:bg-velora-teal/20 selection:text-velora-navy dark:selection:text-white transition-colors duration-200">
-    <div id="root"></div>
+  <body class="bg-velora-cloud text-velora-navy dark:text-slate-100 antialiased overflow-x-hidden max-w-full selection:bg-velora-teal/20 selection:text-velora-navy dark:selection:text-white transition-colors duration-200">
+    <div id="root" class="min-h-screen w-full max-w-full overflow-x-hidden"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

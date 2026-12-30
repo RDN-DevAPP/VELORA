@@ -21,19 +21,19 @@ const statusMeta: Record<
   offline_local: {
     defaultLabel: 'Offline / Lokal',
     dotClass: 'bg-slate-400',
-    containerClass: 'bg-slate-100 text-velora-slate ring-1 ring-slate-200',
+    containerClass: 'bg-slate-100 text-velora-slate dark:bg-slate-800 dark:text-slate-200 ring-1 ring-slate-200 dark:ring-slate-600',
     Icon: HardDrive,
   },
   hub_active: {
     defaultLabel: 'Hub Aktif',
     dotClass: 'bg-velora-teal animate-pulse',
-    containerClass: 'bg-velora-teal-soft text-[#0B806B] ring-1 ring-velora-teal/30',
+    containerClass: 'bg-velora-teal-soft text-[#0B806B] dark:text-teal-300 ring-1 ring-velora-teal/35',
     Icon: Radio,
   },
   synced: {
     defaultLabel: 'Tersinkronisasi',
-    dotClass: 'bg-velora-blue',
-    containerClass: 'bg-velora-blue-soft text-velora-blue ring-1 ring-velora-blue/25',
+    dotClass: 'bg-velora-blue dark:bg-blue-400',
+    containerClass: 'bg-velora-blue-soft text-velora-blue dark:text-blue-300 ring-1 ring-velora-blue/30',
     Icon: Cloud,
   },
 };

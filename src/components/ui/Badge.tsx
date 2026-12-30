@@ -8,12 +8,12 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  navy: 'bg-velora-navy text-white',
-  teal: 'bg-velora-teal-soft text-[#0B806B] ring-1 ring-velora-teal/25',
-  blue: 'bg-velora-blue-soft text-velora-blue ring-1 ring-velora-blue/20',
-  neutral: 'bg-slate-100 text-velora-slate ring-1 ring-slate-200',
-  amber: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-  danger: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  navy: 'bg-velora-navy text-white dark:bg-velora-blue',
+  teal: 'bg-velora-teal-soft text-[#0B806B] dark:text-teal-300 ring-1 ring-velora-teal/30',
+  blue: 'bg-velora-blue-soft text-velora-blue dark:text-blue-300 ring-1 ring-velora-blue/25',
+  neutral: 'bg-slate-100 text-velora-slate dark:bg-slate-800 dark:text-slate-200 ring-1 ring-slate-200 dark:ring-slate-600',
+  amber: 'bg-amber-50 text-amber-700 dark:text-amber-300 ring-1 ring-amber-200 dark:ring-amber-400/35',
+  danger: 'bg-rose-50 text-rose-700 dark:text-rose-300 ring-1 ring-rose-200 dark:ring-rose-400/35',
 };
 
 const sizeClasses = {

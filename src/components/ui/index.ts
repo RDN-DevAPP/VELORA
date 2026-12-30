@@ -18,3 +18,6 @@ export type { StatusIndicatorProps, ConnectionStatus } from './StatusIndicator';
 
 export { ThemeToggle } from './ThemeToggle';
 export type { ThemeToggleProps } from './ThemeToggle';
+
+export { QrScannerModal } from './QrScannerModal';
+export type { QrScannerModalProps } from './QrScannerModal';

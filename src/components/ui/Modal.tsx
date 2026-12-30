@@ -33,34 +33,36 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-velora-navy/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-velora-navy/60 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-white rounded-[16px] shadow-velora-modal border border-velora-border overflow-hidden`}
+        className={`w-full ${maxWidthClass} max-h-[90dvh] flex flex-col bg-white rounded-[16px] shadow-velora-modal border border-velora-border overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-velora-border">
-          <div>
-            <h2 className="font-display text-lg font-bold text-velora-navy">{title}</h2>
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-velora-border shrink-0">
+          <div className="min-w-0">
+            <h2 className="font-display text-base sm:text-lg font-bold text-velora-navy leading-snug">
+              {title}
+            </h2>
             {description && <p className="text-xs text-velora-muted mt-0.5">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-velora-muted hover:text-velora-navy hover:bg-velora-cloud transition-colors"
+            className="p-1.5 rounded-lg text-velora-muted hover:text-velora-navy hover:bg-velora-cloud transition-colors shrink-0"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="px-6 py-5">{children}</div>
+        <div className="px-4 sm:px-6 py-4 sm:py-5 overflow-y-auto flex-1 min-h-0">{children}</div>
 
         {footer && (
-          <div className="px-6 py-4 bg-velora-cloud/70 border-t border-velora-border flex items-center justify-end gap-2.5">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-velora-cloud/70 border-t border-velora-border flex flex-wrap items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

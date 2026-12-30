@@ -60,32 +60,44 @@ export const OwnerLayout: React.FC = () => {
     setUpgradeModalOpen(false);
   };
 
-  const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-velora-navy text-white">
+  const renderSidebarContent = (showMobileClose = false) => (
+    <div className="flex flex-col h-full bg-velora-navy text-white safe-pt safe-pb">
       {/* Brand Header */}
-      <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
+      <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between gap-2">
         <VeloraLogo variant="light" size="sm" />
-        <Badge
-          variant={isPro ? 'blue' : 'teal'}
-          size="sm"
-          className={
-            isPro
-              ? 'bg-velora-blue text-white ring-0'
-              : 'bg-velora-teal text-velora-navy font-bold ring-0'
-          }
-        >
-          {isPro ? (
-            <>
-              <Crown className="h-3 w-3" />
-              PRO
-            </>
-          ) : (
-            <>
-              <Zap className="h-3 w-3" />
-              LITE
-            </>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Badge
+            variant={isPro ? 'blue' : 'teal'}
+            size="sm"
+            className={
+              isPro
+                ? 'bg-velora-blue text-white ring-0'
+                : 'bg-velora-teal text-velora-navy keep-navy font-bold ring-0'
+            }
+          >
+            {isPro ? (
+              <>
+                <Crown className="h-3 w-3" />
+                PRO
+              </>
+            ) : (
+              <>
+                <Zap className="h-3 w-3" />
+                LITE
+              </>
+            )}
+          </Badge>
+          {showMobileClose && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20"
+              aria-label="Tutup menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
           )}
-        </Badge>
+        </div>
       </div>
 
       {/* Business Identity Pill */}
@@ -252,50 +264,42 @@ export const OwnerLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-velora-cloud flex">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-[272px] shrink-0 sticky top-0 h-screen">
-        {renderSidebarContent()}
+        {renderSidebarContent(false)}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden bg-velora-navy/50 backdrop-blur-[1px]"
+          className="fixed inset-0 z-40 lg:hidden bg-velora-navy/60 backdrop-blur-[1px]"
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="w-[280px] h-full shadow-2xl relative"
+            className="w-[280px] max-w-[85vw] h-full shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-3 z-10 p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20"
-              aria-label="Tutup menu"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            {renderSidebarContent()}
+            {renderSidebarContent(true)}
           </aside>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 max-w-full">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-velora-border px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-velora-border px-3 sm:px-6 min-h-14 sm:min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4 safe-pt">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-velora-navy hover:bg-velora-cloud"
+              className="lg:hidden p-2 rounded-lg text-velora-navy hover:bg-velora-cloud shrink-0"
               aria-label="Buka navigasi"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-extrabold text-velora-navy truncate">
+              <h1 className="font-display text-sm sm:text-lg font-extrabold text-velora-navy truncate">
                 {currentNav.label}
               </h1>
               <p className="text-[11px] text-velora-muted truncate hidden sm:block">
@@ -304,9 +308,9 @@ export const OwnerLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {appState?.platform === 'mobile' && hubStatus?.status === 'running' && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
+              <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
                 Server Kasir Aktif — Pastikan layar/aplikasi tetap aktif saat melayani kasir.
               </span>
             )}
@@ -330,26 +334,48 @@ export const OwnerLayout: React.FC = () => {
                 </select>
               </div>
             )}
-            <StatusIndicator
-              status={hubStatus?.status === 'running' ? 'hub_active' : 'offline_local'}
-              label={
+            {/* Indikator ringkas khusus layar kecil agar tidak overflow horizontal */}
+            <span
+              className={`inline-flex md:hidden items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold ${
+                hubStatus?.status === 'running'
+                  ? 'bg-velora-teal-soft text-[#0B806B] dark:text-teal-300 ring-1 ring-velora-teal/35'
+                  : 'bg-slate-100 dark:bg-slate-800 text-velora-slate dark:text-slate-200 ring-1 ring-slate-200 dark:ring-slate-600'
+              }`}
+              title={
                 hubStatus?.status === 'running'
                   ? `Hub Aktif • ${hubStatus.localIp}:${hubStatus.port}`
                   : 'Hub Nonaktif'
               }
-              compact
-            />
-            <StatusIndicator
-              status={govPaired ? 'synced' : 'offline_local'}
-              label={govPaired ? 'Pemda Tersinkron' : 'Pemda Offline'}
-              compact
-            />
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  hubStatus?.status === 'running' ? 'bg-velora-teal animate-pulse' : 'bg-slate-400'
+                }`}
+              />
+              Hub
+            </span>
+            <div className="hidden md:flex items-center gap-2">
+              <StatusIndicator
+                status={hubStatus?.status === 'running' ? 'hub_active' : 'offline_local'}
+                label={
+                  hubStatus?.status === 'running'
+                    ? `Hub Aktif • ${hubStatus.localIp}:${hubStatus.port}`
+                    : 'Hub Nonaktif'
+                }
+                compact
+              />
+              <StatusIndicator
+                status={govPaired ? 'synced' : 'offline_local'}
+                label={govPaired ? 'Pemda Tersinkron' : 'Pemda Offline'}
+                compact
+              />
+            </div>
             <ThemeToggle variant="surface" />
           </div>
         </header>
 
         {/* Page Container */}
-        <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 max-w-6xl w-full mx-auto min-w-0">
           <Outlet />
         </main>
       </div>

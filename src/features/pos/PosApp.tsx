@@ -455,7 +455,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
       />
 
       {/* Top POS Header */}
-      <header className="bg-velora-navy text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-md">
+      <header className="bg-velora-navy text-white px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 shadow-md safe-pt">
         <div className="flex items-center gap-3">
           {onBackToOwner && (
             <button
@@ -618,12 +618,12 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
           }}
           onToast={showToast}
           renderStandardCheckout={({ isRetailFast }) => (
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1600px] w-full mx-auto min-w-0">
               {/* LEFT: Katalog Produk */}
-              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3.5">
+              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3.5 min-w-0">
                 {/* Search & Barcode Bar */}
-                <div className="flex items-center gap-2.5">
-                  <div className="flex-1">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <div className="w-full sm:flex-1 min-w-0">
                     <Input
                       autoFocus={isRetailFast}
                       placeholder={
@@ -657,34 +657,36 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                       }
                     />
                   </div>
-                  <Button
-                    variant="secondary"
-                    className="h-11"
-                    leftIcon={<Barcode className="h-4 w-4" />}
-                    onClick={() => setShowBarcodeModal(true)}
-                  >
-                    Barcode
-                  </Button>
-                  {!isRetailFast && (
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
                     <Button
-                      variant="outline"
-                      className="h-11"
-                      leftIcon={<Bookmark className="h-4 w-4" />}
-                      onClick={() => setOpenBillsModalOpen(true)}
+                      variant="secondary"
+                      className="h-11 flex-1 sm:flex-none"
+                      leftIcon={<Barcode className="h-4 w-4" />}
+                      onClick={() => setShowBarcodeModal(true)}
                     >
-                      Open Bill ({heldOrders.length})
+                      Barcode
                     </Button>
-                  )}
+                    {!isRetailFast && (
+                      <Button
+                        variant="outline"
+                        className="h-11 flex-1 sm:flex-none"
+                        leftIcon={<Bookmark className="h-4 w-4" />}
+                        onClick={() => setOpenBillsModalOpen(true)}
+                      >
+                        Open Bill ({heldOrders.length})
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
             {/* Filter Kategori Horizontal */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
               <button
                 type="button"
                 onClick={() => setSelectedCategoryId('all')}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                   selectedCategoryId === 'all'
-                    ? 'bg-velora-navy text-white'
+                    ? 'bg-velora-navy dark:bg-velora-teal text-white dark:text-velora-navy keep-navy'
                     : 'bg-white border border-velora-border text-velora-slate hover:bg-slate-50'
                 }`}
               >
@@ -697,7 +699,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                     selectedCategoryId === cat.id
-                      ? 'bg-velora-navy text-white'
+                      ? 'bg-velora-navy dark:bg-velora-teal text-white dark:text-velora-navy keep-navy'
                       : 'bg-white border border-velora-border text-velora-slate hover:bg-slate-50'
                   }`}
                 >
@@ -726,23 +728,23 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                 </Button>
               </Card>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
                 {filteredProducts.map((product) => (
                   <button
                     key={product.id}
                     type="button"
                     onClick={() => addProductToCart(product)}
-                    className="text-left p-4 rounded-[14px] bg-white border border-velora-border hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[116px]"
+                    className="text-left p-3 sm:p-4 rounded-[14px] bg-white border border-velora-border hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[112px] min-w-0"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-[10px] font-mono text-velora-muted">
+                        <span className="text-[10px] font-mono text-velora-muted truncate">
                           {product.sku || 'SKU'}
                         </span>
                         <Badge
                           variant={product.stock > 5 ? 'neutral' : 'amber'}
                           size="sm"
-                          className="tabular-nums-velora"
+                          className="tabular-nums-velora shrink-0"
                         >
                           Stok {product.stock}
                         </Badge>
@@ -751,7 +753,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                         {product.name}
                       </p>
                     </div>
-                    <p className="font-display text-base font-extrabold text-velora-teal tabular-nums-velora mt-3">
+                    <p className="font-display text-sm sm:text-base font-extrabold text-velora-teal tabular-nums-velora mt-2.5">
                       {formatIDR(product.price)}
                     </p>
                   </button>
@@ -764,7 +766,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
           <Card
             elevated
             padding="none"
-            className="lg:col-span-5 xl:col-span-4 flex flex-col h-[calc(100vh-96px)] sticky top-[76px] overflow-hidden"
+            className="lg:col-span-5 xl:col-span-4 flex flex-col lg:h-[calc(100vh-96px)] lg:sticky lg:top-[76px] overflow-hidden min-w-0"
           >
             {/* Header Keranjang */}
             <div className="px-4 py-3.5 border-b border-velora-border flex items-center justify-between">

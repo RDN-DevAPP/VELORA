@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpDown,
+  CheckCircle2,
   FolderPlus,
   Package,
   Pencil,
   Plus,
   Search,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import {
   Badge,
@@ -25,6 +27,7 @@ import {
   ipcListProducts,
   ipcUpsertProduct,
 } from '@/lib/ownerLiteTauri';
+import { ProductImportModal } from '../components/ProductImportModal';
 import type { CategoryLiteDto, ProductLiteDto } from '@/types/ownerLite';
 
 export const LiteProductsPage: React.FC = () => {
@@ -60,6 +63,10 @@ export const LiteProductsPage: React.FC = () => {
   const [stockQty, setStockQty] = useState('');
   const [stockNote, setStockNote] = useState('');
   const [savingStock, setSavingStock] = useState(false);
+
+  // Modal Import Produk / Menu (CSV + Template)
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -194,12 +201,18 @@ export const LiteProductsPage: React.FC = () => {
           <span>{error}</span>
         </div>
       )}
+      {importSuccess && (
+        <div className="p-3.5 rounded-[12px] bg-velora-teal-soft border border-velora-teal/30 text-xs font-semibold text-[#0B806B] flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{importSuccess}</span>
+        </div>
+      )}
 
       {/* Toolbar */}
       <Card elevated padding="md">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-            <div className="flex-1 max-w-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 min-w-0">
+            <div className="flex-1 sm:max-w-sm min-w-0">
               <Input
                 placeholder="Cari nama produk atau SKU..."
                 value={search}
@@ -221,9 +234,21 @@ export const LiteProductsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Button
               variant="outline"
+              size="sm"
+              leftIcon={<Upload className="h-4 w-4 text-velora-teal" />}
+              onClick={() => {
+                setImportSuccess(null);
+                setImportModalOpen(true);
+              }}
+            >
+              Import CSV
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               leftIcon={<FolderPlus className="h-4 w-4" />}
               onClick={() => setCatModalOpen(true)}
             >
@@ -231,6 +256,7 @@ export const LiteProductsPage: React.FC = () => {
             </Button>
             <Button
               variant="primary"
+              size="sm"
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={openAddProduct}
             >
@@ -253,9 +279,30 @@ export const LiteProductsPage: React.FC = () => {
               Belum Ada Produk Ditemukan
             </p>
             <p className="text-xs text-velora-muted max-w-md mx-auto">
-              Tambahkan kategori dan produk pertama Anda. Perubahan otomatis tersedia saat perangkat
-              Kasir melakukan bootstrap sinkronisasi.
+              Tambahkan kategori dan produk pertama Anda secara manual atau unggah sekaligus
+              menggunakan template CSV.
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Upload className="h-4 w-4 text-velora-teal" />}
+                onClick={() => {
+                  setImportSuccess(null);
+                  setImportModalOpen(true);
+                }}
+              >
+                Import dari Template CSV
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={openAddProduct}
+              >
+                + Tambah Produk
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -541,6 +588,17 @@ export const LiteProductsPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+      {/* Modal Import Produk / Menu (CSV + Template) */}
+      <ProductImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        existingCategories={categories}
+        existingProducts={products}
+        onImported={async (summary) => {
+          setImportSuccess(summary);
+          await loadData();
+        }}
+      />
     </div>
   );
 };

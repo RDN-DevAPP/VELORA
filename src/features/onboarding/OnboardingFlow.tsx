@@ -112,32 +112,40 @@ export const OnboardingFlow: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-velora-cloud flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud flex flex-col">
       {/* Header Bar */}
-      <header className="bg-velora-navy text-white border-b border-white/10">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <VeloraLogo variant="light" showTagline size="md" />
-          <div className="flex items-center gap-2.5">
-            <Badge variant="navy" className="bg-white/10 text-white/90 border border-white/15">
+      <header className="bg-velora-navy text-white border-b border-white/10 safe-pt">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="min-w-0">
+            <VeloraLogo variant="light" showTagline size="sm" />
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Badge
+              variant="navy"
+              size="sm"
+              className="hidden sm:inline-flex bg-white/10 text-white/90 border border-white/15"
+            >
               Platform: {isMobile ? 'Mobile / Tablet' : 'Desktop'}
             </Badge>
             <ThemeToggle variant="navy" />
-            <StatusIndicator status="offline_local" compact />
+            <div className="hidden md:block">
+              <StatusIndicator status="offline_local" compact />
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-4xl">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-4xl min-w-0">
           {/* Stepper Indicator */}
-          <div className="flex items-center justify-center gap-3 mb-8">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8">
             <div className="flex items-center gap-2">
               <span
-                className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                   step >= 1
                     ? 'bg-velora-teal text-white'
-                    : 'bg-slate-200 text-velora-muted'
+                    : 'bg-slate-200 dark:bg-slate-700 text-velora-muted'
                 }`}
               >
                 1
@@ -146,7 +154,7 @@ export const OnboardingFlow: React.FC = () => {
                 Pilih Peran Perangkat
               </span>
             </div>
-            <div className="w-12 h-0.5 bg-velora-border rounded-full overflow-hidden">
+            <div className="w-8 sm:w-12 h-0.5 bg-velora-border rounded-full overflow-hidden">
               <div
                 className={`h-full bg-velora-teal transition-all duration-300 ${
                   step === 2 ? 'w-full' : 'w-0'
@@ -155,10 +163,10 @@ export const OnboardingFlow: React.FC = () => {
             </div>
             <div className="flex items-center gap-2">
               <span
-                className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                   step === 2
                     ? 'bg-velora-teal text-white'
-                    : 'bg-slate-200 text-velora-muted'
+                    : 'bg-slate-200 dark:bg-slate-700 text-velora-muted'
                 }`}
               >
                 2

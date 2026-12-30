@@ -17,11 +17,11 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     'bg-velora-teal text-white hover:bg-velora-teal-hover active:bg-[#0C8C75] shadow-velora-sm focus-visible:ring-velora-teal/40',
   secondary:
-    'bg-velora-navy text-white hover:bg-velora-navy-light active:bg-velora-navy-dark shadow-velora-sm focus-visible:ring-velora-navy/40',
+    'bg-velora-navy text-white hover:bg-velora-navy-light active:bg-velora-navy-dark dark:bg-velora-blue dark:hover:bg-blue-500 shadow-velora-sm focus-visible:ring-velora-navy/40',
   outline:
-    'bg-white text-velora-navy border border-velora-border hover:bg-velora-cloud hover:border-slate-300 focus-visible:ring-velora-blue/30',
+    'bg-white text-velora-navy border border-velora-border hover:bg-velora-cloud hover:border-slate-300 dark:bg-slate-800/80 dark:text-slate-100 dark:border-slate-600 dark:hover:bg-slate-700/80 focus-visible:ring-velora-blue/30',
   ghost:
-    'bg-transparent text-velora-slate hover:bg-velora-navy/5 hover:text-velora-navy focus-visible:ring-velora-blue/30',
+    'bg-transparent text-velora-slate hover:bg-velora-navy/5 hover:text-velora-navy dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white focus-visible:ring-velora-blue/30',
   danger:
     'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-velora-sm focus-visible:ring-rose-500/40',
 };

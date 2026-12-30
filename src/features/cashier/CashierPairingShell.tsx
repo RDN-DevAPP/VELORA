@@ -15,7 +15,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Card, Input, Modal, StatusIndicator, ThemeToggle } from '@/components/ui';
+import { Badge, Button, Card, Input, QrScannerModal, StatusIndicator, ThemeToggle } from '@/components/ui';
 import {
   ipcCheckHubConnection,
   ipcDiscoverLocalHubs,
@@ -51,10 +51,8 @@ export const CashierPairingShell: React.FC = () => {
   const [pairError, setPairError] = useState<string | null>(null);
   const [lastSyncResult, setLastSyncResult] = useState<PairWithHubResultDto | null>(null);
 
-  // Modal Scan QR / Paste Payload QR
+  // Modal Scan QR Kamera / Foto / Manual
   const [qrModalOpen, setQrModalOpen] = useState(false);
-  const [qrText, setQrText] = useState('');
-  const [qrParseError, setQrParseError] = useState<string | null>(null);
 
   // Cek koneksi Hub setelah paired
   const [checkingConn, setCheckingConn] = useState(false);
@@ -97,25 +95,40 @@ export const CashierPairingShell: React.FC = () => {
     }
   };
 
-  const handleApplyQrPayload = () => {
-    setQrParseError(null);
+  const handleQrDecoded = (rawText: string): string | null => {
     try {
-      const parsed = JSON.parse(qrText.trim()) as {
+      // Mendukung JSON QR standar Owner Hub maupun format URL velora://pair?ip=...&port=...&code=...
+      if (rawText.startsWith('http://') || rawText.startsWith('https://') || rawText.startsWith('velora://')) {
+        const u = new URL(rawText);
+        const ip = u.searchParams.get('ip') || u.hostname;
+        const port = u.searchParams.get('port') || u.port || '8420';
+        const code = u.searchParams.get('code') || u.searchParams.get('pairing_code') || '';
+        if (!ip || !code) {
+          return 'QR URL tidak mengandung parameter ip dan code pairing.';
+        }
+        setHubIp(ip);
+        setHubPort(port);
+        setPairingCode(code.toUpperCase().slice(0, 6));
+        return null;
+      }
+
+      const parsed = JSON.parse(rawText) as {
         ip?: string;
-        port?: number;
+        port?: number | string;
         code?: string;
+        pairingCode?: string;
+        pairing_code?: string;
       };
-      if (!parsed.ip || !parsed.code) {
-        setQrParseError('Payload QR tidak lengkap (membutuhkan ip dan code).');
-        return;
+      const code = parsed.code || parsed.pairingCode || parsed.pairing_code || '';
+      if (!parsed.ip || !code) {
+        return 'Payload QR tidak lengkap (membutuhkan ip dan code pairing).';
       }
       setHubIp(parsed.ip);
       setHubPort(String(parsed.port ?? 8420));
-      setPairingCode(parsed.code.toUpperCase().slice(0, 6));
-      setQrModalOpen(false);
-      setQrText('');
+      setPairingCode(code.toUpperCase().slice(0, 6));
+      return null;
     } catch {
-      setQrParseError('Format JSON QR tidak valid. Salin JSON dari modal QR Owner Hub.');
+      return 'Format QR tidak dikenali. Scan QR Pairing dari menu Monitoring Kasir di Owner Hub.';
     }
   };
 
@@ -163,14 +176,15 @@ export const CashierPairingShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-velora-navy text-white flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-navy text-white flex flex-col">
       {/* Top Bar */}
-      <header className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+      <header className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2 safe-pt">
         <VeloraLogo variant="light" size="sm" />
-        <div className="flex items-center gap-2">
-          <Badge variant="blue" className="bg-velora-blue text-white ring-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge variant="blue" size="sm" className="bg-velora-blue text-white ring-0">
             <Smartphone className="h-3.5 w-3.5" />
-            Kasir Client
+            <span className="hidden sm:inline">Kasir Client</span>
+            <span className="sm:hidden">Kasir</span>
           </Badge>
           <ThemeToggle variant="navy" />
         </div>
@@ -450,36 +464,15 @@ export const CashierPairingShell: React.FC = () => {
         </div>
       </main>
 
-      {/* Modal Scan QR / Paste JSON QR */}
-      <Modal
+      {/* Modal Scan QR Kamera / Foto / Manual */}
+      <QrScannerModal
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
-        title="Scan / Tempel Payload QR Pairing"
-        description="Akses kamera QR aktif di build mobile; untuk pengujian cepat, tempel payload JSON QR dari Owner Hub."
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setQrModalOpen(false)}>
-              Batal
-            </Button>
-            <Button variant="primary" onClick={handleApplyQrPayload}>
-              Terapkan ke Form
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-3">
-          {qrParseError && (
-            <p className="text-xs font-medium text-rose-600">{qrParseError}</p>
-          )}
-          <textarea
-            rows={4}
-            value={qrText}
-            onChange={(e) => setQrText(e.target.value)}
-            placeholder='{"ip":"192.168.1.10","port":8420,"code":"ABC234","outlet_id":"...","business_name":"..."}'
-            className="w-full rounded-[10px] border border-velora-border p-3 text-xs font-mono text-velora-navy focus:outline-none focus:ring-2 focus:ring-velora-blue/20 focus:border-velora-blue"
-          />
-        </div>
-      </Modal>
+        title="Scan QR Hubungkan ke Owner Hub"
+        description="Arahkan kamera ke QR Pairing pada menu Monitoring Kasir di perangkat Owner Hub."
+        manualPlaceholder='{"ip":"192.168.1.10","port":8420,"code":"ABC234"}'
+        onDecoded={handleQrDecoded}
+      />
     </div>
   );
 };
