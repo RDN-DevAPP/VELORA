@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>VELORA</string>
+    <key>CFBundleIdentifier</key>
+    <string>id.velora.app</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>VELORA membutuhkan akses jaringan lokal (LAN/Wi-Fi) untuk menghubungkan Kasir Client dengan Owner Hub secara offline-first.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_velora-hub._tcp</string>
+    </array>
+    <key>NSCameraUsageDescription</key>
+    <string>VELORA membutuhkan kamera untuk memindai QR Pairing, QRIS Statis, dan barcode produk.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>VELORA membutuhkan Bluetooth untuk mencetak struk ke printer thermal 58mm/80mm.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VELORA",
+  "version": "1.0.0",
+  "identifier": "id.velora.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "VELORA — Smart Transactions, Smarter Regions",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 390,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' http://localhost:* http://127.0.0.1:* http://192.168.*:* http://10.*:* https://*;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Business",
+    "shortDescription": "Offline-First POS, Manajemen Bisnis & Pemantauan PBJT",
+    "longDescription": "VELORA adalah ekosistem transaksi POS offline-first berarsitektur Hub-and-Spoke dengan Manajemen Bisnis Lite & Pro, QRIS Dinamis EMVCo, serta Selective Sync PBJT ke Pemerintah Daerah.",
+    "targets": ["nsis", "msi", "dmg", "app", "deb", "appimage"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Indonesian", "English"]
+      }
+    },
+    "android": {
+      "minSdkVersion": 24
+    },
+    "iOS": {
+      "minimumSystemVersion": "14.0"
+    }
+  }
+}

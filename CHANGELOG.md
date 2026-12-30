@@ -1,0 +1,39 @@
+# CHANGELOG — VELORA
+
+## [1.0.0] — 2026-12-30
+
+Rilis produksi pertama (**v1.0.0**) seluruh ekosistem **VELORA** mencakup Fase 1 hingga Fase 8:
+
+### Fase 1 — Fondasi, UI Kit, Database Lokal & Onboarding
+- Inisialisasi Tauri v2 (Rust) + React 18 + TypeScript strict + Tailwind CSS + Zustand + SQLite (`rusqlite` `bundled` + `WAL` mode).
+- Design Tokens resmi VELORA (`#142B4A`, `#13B89A`, `#3977D5`, `#F5F7FA`, Manrope, Plus Jakarta Sans, `.tabular-nums-velora`).
+- Skema database terpadu Lite & Pro + alur Onboarding (Owner Hub & Kasir Client dengan *Device-Type Enforcement*).
+
+### Fase 2 — Local Hub Server & Pairing Perangkat
+- Embedded Axum HTTP Server (`0.0.0.0:8420`) di perangkat Owner Hub dengan mDNS `_velora-hub._tcp.local.` (*graceful fallback*).
+- QR Pairing 6 digit (berlaku 10 menit), bootstrap master data, dan fitur **Cabut Akses (Revoke)** (`401 DEVICE_REVOKED`).
+
+### Fase 3 — VELORA POS, QRIS Engine & Sync Transaksi ke Hub
+- Modul Rust murni **QRIS EMVCo Engine** (konversi QRIS Statis ke Dinamis dengan Tag `01=12`, Tag `54=nominal`, dan CRC16-CCITT Tag `63`).
+- Smart Checkout, Login PIN Kasir, Buka/Tutup Shift & Kas Kecil, Hold/Open Bill, Split Bill, Multi-Metode Bayar, Struk Thermal 58mm/80mm & WhatsApp, Guardrail Void/Refund dengan PIN Owner, upload gambar QRIS (`jsqr`), dan sinkronisasi antrean ke Owner Hub.
+
+### Fase 4 — Owner Manajemen Lite (MVP UMKM)
+- Dashboard Ringkas (Bento-Grid KPI, pemisahan Omzet Bersih vs Dana Titipan PBJT, tren 7 hari, 5 produk terlaris, peringatan stok menipis).
+- Manajemen Kategori, Produk & Stok Cepat, Buku Kas Harian Privat, Rekap Shift & Penjualan + Ekspor CSV, serta Akun Kasir Dasar.
+
+### Fase 5 — Owner Manajemen Pro
+- Feature Flag Guard `PRO_TIER_REQUIRED` di seluruh command Pro.
+- Multi-Outlet + Outlet Switcher Konsolidasi, Bahan Baku & Resep (HPP & pemotongan stok bahan baku otomatis), Stock Opname, Supplier & Purchase Order (Tunai/Tempo), Laporan Laba Rugi (P&L) & Arus Kas, Utang & Piutang, dan Karyawan dengan Hak Akses Granular.
+
+### Fase 6 — VELORA TAX & Selective Sync ke Server Pemda
+- Tax Wallet PBJT, rekap & pencatatan Kode Billing / Status SPTPD (`pbjt_filings`), dan ekspor lampiran CSV.
+- *Strict Payload Sanitizer* (0% kebocoran data privat Owner), Background Outbox Worker (interval 60 detik + dukungan `mock://`), dan **Panel Transparansi Privasi (Data Inspector)**.
+
+### Fase 7 — VELORA GOV & VELORA INSIGHT (Server Utama Pemda)
+- Backend Rust Axum + PostgreSQL (`velora-gov-server`) kompatibel 100% dengan Selective Sync Fase 6.
+- Command Center Web (`velora-gov-web`) dengan RBAC JWT, analitik Recharts, registrasi Wajib Pajak + QR Token sekali tampil, Compliance Alerts, Master Tarif Perda, dan Immutable Audit Trail.
+
+### Fase 8 — Audit Keamanan, Mobile Hub & Rilis Multi-OS v1.0.0
+- Rate limiting (`/api/v1/auth/login`, `/api/v1/ingest/batch`), strict CORS, dan validasi rahasia produksi.
+- Android Foreground Service (`HubForegroundService.kt`), manifest Mobile Hub Android & iOS, dan UX guardrail Mobile Hub.
+- Konfigurasi installer Multi-OS (`v1.0.0`, `id.velora.app`), ikon Connected Nodes, GitHub Actions release pipeline, multi-stage Dockerfile & `docker-compose.prod.yml`, serta dokumentasi rilis lengkap.

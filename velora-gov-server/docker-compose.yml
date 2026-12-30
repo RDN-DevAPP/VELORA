@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: velora-gov-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: velora_gov
+      POSTGRES_PASSWORD: velora_gov_dev_password
+      POSTGRES_DB: velora_gov
+    ports:
+      - "5432:5432"
+    volumes:
+      - velora_gov_pgdata:/var/lib/postgresql/data
+      - ./migrations/0001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./migrations/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+
+volumes:
+  velora_gov_pgdata:

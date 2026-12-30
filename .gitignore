@@ -1,0 +1,32 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+velora-gov-web/node_modules
+
+# Build outputs
+dist
+dist-ssr
+velora-gov-web/dist
+src-tauri/target
+velora-gov-server/target
+
+# Environment & Secrets
+.env
+velora-gov-server/.env
+velora-gov-web/.env
+backups/
+
+# Local SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
