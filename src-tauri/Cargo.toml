@@ -1,6 +1,6 @@
 [package]
 name = "velora"
-version = "1.0.0"
+version = "1.0.4"
 description = "VELORA — Smart Transactions, Smarter Regions."
 authors = ["VELORA Team"]
 edition = "2021"

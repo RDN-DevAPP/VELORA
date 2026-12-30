@@ -5,7 +5,7 @@
 <h3 align="center">Offline-First POS, Manajemen Bisnis (Lite &amp; Pro) &amp; Pemantauan PBJT Pemerintah Daerah</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.0-13B89A?style=for-the-badge" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/badge/Version-1.0.4-13B89A?style=for-the-badge" alt="Version 1.0.4" />
   <img src="https://img.shields.io/badge/Security-SHA--256%20Signed-142B4A?style=for-the-badge" alt="SHA-256 Signed" />
   <img src="https://img.shields.io/badge/Tauri-v2-3977D5?style=for-the-badge" alt="Tauri v2" />
   <img src="https://img.shields.io/badge/Rust-Axum%20%2B%20SQLite%20%2B%20PostgreSQL-142B4A?style=for-the-badge" alt="Rust" />
@@ -114,4 +114,4 @@ Login default Super Admin di `http://localhost:5175`: **`admin@pemda.go.id`** / 
 ## Dokumentasi Lengkap
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Panduan deployment server Pemda, backup PostgreSQL, build Multi-OS, dan SOP lapangan.
 - [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) — Audit keamanan, privasi *Selective Sync*, enkripsi SHA-256, RBAC, dan hardening backend.
-- [CHANGELOG.md](./CHANGELOG.md) — Catatan rilis lengkap Fase 1–8 (`v1.0.0`).
+- [CHANGELOG.md](./CHANGELOG.md) — Catatan rilis lengkap Fase 1–8 (`v1.0.0` – `v1.0.4`).

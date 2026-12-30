@@ -1,5 +1,22 @@
 # CHANGELOG — VELORA
 
+## [1.0.4] — 2026-12-30
+- Perbaikan tata letak mobile (kunci *viewport* anti-geser horizontal, *safe-area*, drawer & keranjang anti tumpang tindih, modal *scrollable*).
+- Perbaikan kontras warna Light & Dark Mode pada tombol, badge, indikator status, dan dropdown.
+- Penambahan pemindai QR (`QrScannerModal` — kamera langsung, unggah foto QR, dan manual) untuk koneksi Kasir → Owner Hub serta Owner Hub → Server Pemda.
+- Penambahan fitur **Import Data Menu / Produk (CSV)** lengkap dengan tombol **Unduh Template CSV** ramah Excel/Google Sheets, pratinjau validasi, dan pembuatan kategori otomatis.
+
+## [1.0.3] — 2026-12-30
+- Optimasi ukuran installer Multi-OS secara signifikan (`VELORA-Android.apk` turun dari 717 MB menjadi ~8,1 MB Release APK terkompresi & bertanda tangan `apksigner`; Windows/macOS/Linux `.deb` ~2,7–3,6 MB).
+- Penambahan `[profile.release]` (`opt-level = "z"`, `lto = true`, `strip = true`, `panic = "abort"`), kompresi NSIS LZMA, dan batas ringan memori/WAL SQLite.
+
+## [1.0.2] — 2026-12-30
+- Penambahan 5 mode kasir adaptif berbasis sektor PBJT (`fnb`, `retail_fast`, `hotel`, `entertainment`, `parking`).
+
+## [1.0.1] — 2026-12-30
+- Penambahan toggle Dark Mode & Light Mode pada VELORA App dan VELORA GOV Web.
+- Perbaikan pipeline CI Android APK menggunakan preinstalled Android SDK/NDK.
+
 ## [1.0.0] — 2026-12-30
 
 Rilis produksi pertama (**v1.0.0**) seluruh ekosistem **VELORA** mencakup Fase 1 hingga Fase 8:
