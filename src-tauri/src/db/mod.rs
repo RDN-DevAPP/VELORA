@@ -24,11 +24,15 @@ impl DbState {
 pub fn init_db(db_path: &Path) -> SqlResult<Connection> {
     let conn = Connection::open(db_path)?;
 
-    // Aktifkan WAL mode untuk konkurensi aman (Hub-and-Spoke)
+    // Aktifkan WAL mode untuk konkurensi aman (Hub-and-Spoke) & batasi penggunaan RAM/disk OS
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", "NORMAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
     conn.pragma_update(None, "busy_timeout", 5000)?;
+    conn.pragma_update(None, "cache_size", -2000)?;
+    conn.pragma_update(None, "temp_store", "MEMORY")?;
+    conn.pragma_update(None, "wal_autocheckpoint", 500)?;
+    conn.pragma_update(None, "journal_size_limit", 4194304)?;
 
     // Jalankan migrasi tabel terpadu V1..V6
     conn.execute_batch(schema::MIGRATION_V1_SQL)?;

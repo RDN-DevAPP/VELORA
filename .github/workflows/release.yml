@@ -72,6 +72,7 @@ jobs:
           if ($exe) { Copy-Item $exe.FullName "release-assets/VELORA-Windows-Setup.exe" }
           $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
           if ($msi) { Copy-Item $msi.FullName "release-assets/VELORA-Windows.msi" }
+          Get-ChildItem release-assets | Format-Table Name, @{Name="SizeMB";Expression={[math]::Round($_.Length/1MB,2)}}
 
       - name: Stage macOS installer (fixed name)
         if: matrix.os_key == 'macos'
@@ -79,6 +80,7 @@ jobs:
           mkdir -p release-assets
           DMG=$(ls src-tauri/target/release/bundle/dmg/*.dmg | head -n 1)
           if [ -n "$DMG" ]; then cp "$DMG" release-assets/VELORA-macOS.dmg; fi
+          ls -lh release-assets/
 
       - name: Stage Linux installers (fixed names)
         if: matrix.os_key == 'linux'
@@ -88,6 +90,7 @@ jobs:
           if [ -n "$DEB" ]; then cp "$DEB" release-assets/VELORA-Linux.deb; fi
           APPIMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
           if [ -n "$APPIMG" ]; then cp "$APPIMG" release-assets/VELORA-Linux.AppImage; fi
+          ls -lh release-assets/
 
       - name: Publish Desktop Installers to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -116,12 +119,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - name: Install dependencies & build Android APK
+      - name: Install dependencies & build optimized Release Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           npm ci
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -n 1)}"
-          echo "Using ANDROID_HOME=$ANDROID_HOME and NDK_HOME=$NDK_HOME"
+          export BUILD_TOOLS="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)"
+          echo "Using ANDROID_HOME=$ANDROID_HOME, NDK_HOME=$NDK_HOME, BUILD_TOOLS=$BUILD_TOOLS"
+
           # Simpan sementara file kustom Android sebelum tauri android init
           mkdir -p /tmp/velora-android-custom
           cp src-tauri/gen/android/app/src/main/java/id/velora/app/HubForegroundService.kt /tmp/velora-android-custom/ || true
@@ -129,10 +139,70 @@ jobs:
           npx tauri android init --ci
           mkdir -p src-tauri/gen/android/app/src/main/java/id/velora/app
           cp /tmp/velora-android-custom/HubForegroundService.kt src-tauri/gen/android/app/src/main/java/id/velora/app/ || true
-          npx tauri android build --apk --debug
+
+          # Aktifkan shrinkResources, kompresi native jniLibs (.so), dan hapus debug symbols di build.gradle.kts
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("src-tauri/gen/android/app/build.gradle.kts")
+          text = gradle.read_text(encoding="utf-8")
+          if "isShrinkResources" not in text and "isMinifyEnabled = true" in text:
+              text = text.replace(
+                  "isMinifyEnabled = true",
+                  "isMinifyEnabled = true\n            isShrinkResources = true\n            ndk {\n                debugSymbolLevel = \"NONE\"\n            }",
+                  1,
+              )
+          if "useLegacyPackaging" not in text and "android {" in text:
+              text = text.replace(
+                  "android {",
+                  "android {\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }",
+                  1,
+              )
+          gradle.write_text(text, encoding="utf-8")
+          PY
+
+          # Build RELEASE APK (tanpa --debug) khusus arsitektur ARM nyata (64-bit & 32-bit)
+          npx tauri android build --apk --target aarch64 --target armv7
+
           mkdir -p release-assets
-          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
-          if [ -n "$APK" ]; then cp "$APK" release-assets/VELORA-Android.apk; fi
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -path "*/release/*.apk" | head -n 1)
+          if [ -z "$RAW_APK" ]; then
+            echo "Release APK tidak ditemukan!"
+            exit 1
+          fi
+
+          # Zipalign & Sign APK agar langsung bisa diinstal di semua perangkat Android
+          ALIGNED_APK="/tmp/velora-aligned.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
+
+          KEYSTORE_PATH="/tmp/velora-release.jks"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-velora}"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$KS_PASS}"
+          else
+            KS_PASS="velora-release-pass"
+            KEY_ALIAS="velora"
+            KEY_PASS="velora-release-pass"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "$KS_PASS" \
+              -alias "$KEY_ALIAS" \
+              -keypass "$KEY_PASS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=VELORA, OU=POS, O=RDN-DevAPP, L=Indonesia, C=ID"
+          fi
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-pass "pass:$KS_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass "pass:$KEY_PASS" \
+            --out release-assets/VELORA-Android.apk \
+            "$ALIGNED_APK"
+
+          "$BUILD_TOOLS/apksigner" verify --verbose release-assets/VELORA-Android.apk
+          ls -lh release-assets/VELORA-Android.apk
       - name: Attach VELORA-Android.apk to GitHub Release
         uses: softprops/action-gh-release@v2
         env:
