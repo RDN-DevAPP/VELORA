@@ -113,19 +113,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - name: Install Android NDK
-        run: sdkmanager "ndk;26.3.11579264"
       - name: Install dependencies & build Android APK
-        env:
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
         run: |
           npm ci
-          npx tauri android init --ci || true
-          npx tauri android build --apk
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -n 1)}"
+          echo "Using ANDROID_HOME=$ANDROID_HOME and NDK_HOME=$NDK_HOME"
+          # Simpan sementara file kustom Android sebelum tauri android init
+          mkdir -p /tmp/velora-android-custom
+          cp src-tauri/gen/android/app/src/main/java/id/velora/app/HubForegroundService.kt /tmp/velora-android-custom/ || true
+          rm -rf src-tauri/gen/android
+          npx tauri android init --ci
+          mkdir -p src-tauri/gen/android/app/src/main/java/id/velora/app
+          cp /tmp/velora-android-custom/HubForegroundService.kt src-tauri/gen/android/app/src/main/java/id/velora/app/ || true
+          npx tauri android build --apk --debug
           mkdir -p release-assets
           APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
           if [ -n "$APK" ]; then cp "$APK" release-assets/VELORA-Android.apk; fi
