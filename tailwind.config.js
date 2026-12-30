@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
@@ -10,15 +11,15 @@ export default {
           'navy-dark': '#0D1E35',
           teal: '#13B89A',
           'teal-hover': '#0FA388',
-          'teal-soft': '#E7F8F5',
+          'teal-soft': 'rgb(var(--velora-teal-soft) / <alpha-value>)',
           blue: '#3977D5',
           'blue-hover': '#2C63B8',
-          'blue-soft': '#EBF2FC',
-          cloud: '#F5F7FA',
-          surface: '#FFFFFF',
-          border: '#E2E8F0',
-          slate: '#475569',
-          muted: '#64748B',
+          'blue-soft': 'rgb(var(--velora-blue-soft) / <alpha-value>)',
+          cloud: 'rgb(var(--velora-cloud) / <alpha-value>)',
+          surface: 'rgb(var(--velora-surface) / <alpha-value>)',
+          border: 'rgb(var(--velora-border) / <alpha-value>)',
+          slate: 'rgb(var(--velora-slate) / <alpha-value>)',
+          muted: 'rgb(var(--velora-muted) / <alpha-value>)',
         },
       },
       fontFamily: {

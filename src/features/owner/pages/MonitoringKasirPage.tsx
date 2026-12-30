@@ -429,7 +429,7 @@ export const MonitoringKasirPage: React.FC = () => {
 
             {/* QR Code + Manual Fallback */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
-              <div className="flex flex-col items-center justify-center p-4 rounded-[14px] bg-white border-2 border-velora-border shadow-velora-sm">
+              <div className="flex flex-col items-center justify-center p-4 rounded-[14px] bg-white keep-light border-2 border-velora-border shadow-velora-sm">
                 <QRCodeSVG
                   value={qrPayloadJson}
                   size={196}

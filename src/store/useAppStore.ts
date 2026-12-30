@@ -16,6 +16,33 @@ import {
 } from '@/lib/tauri';
 import { ipcListOutlets } from '@/lib/ownerProTauri';
 
+export type ThemeMode = 'light' | 'dark';
+
+function resolveInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = window.localStorage.getItem('velora_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+}
+
+function applyThemeToDocument(theme: ThemeMode): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem('velora_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }
+}
+
 interface AppStoreState {
   appState: AppStateResponse | null;
   hubStatus: HubStatusDto | null;
@@ -27,6 +54,8 @@ interface AppStoreState {
   error: string | null;
   /** Preferensi tampilan menu Manajemen Pro saat berada di tier Lite */
   hideLockedProMenus: boolean;
+  /** Tema antarmuka: light atau dark */
+  theme: ThemeMode;
 
   hydrate: () => Promise<void>;
   refreshHubStatus: () => Promise<void>;
@@ -37,8 +66,13 @@ interface AppStoreState {
   completeCashierOnboarding: (devBypass?: boolean) => Promise<void>;
   setBusinessTier: (tier: BusinessTier) => Promise<void>;
   setHideLockedProMenus: (hide: boolean) => void;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
   clearError: () => void;
 }
+
+const initialTheme = resolveInitialTheme();
+applyThemeToDocument(initialTheme);
 
 export const useAppStore = create<AppStoreState>((set) => ({
   appState: null,
@@ -49,6 +83,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
   isMutating: false,
   error: null,
   hideLockedProMenus: false,
+  theme: initialTheme,
 
   hydrate: async () => {
     set({ isLoading: true, error: null });
@@ -145,5 +180,15 @@ export const useAppStore = create<AppStoreState>((set) => ({
   },
 
   setHideLockedProMenus: (hide) => set({ hideLockedProMenus: hide }),
+  setTheme: (theme) => {
+    applyThemeToDocument(theme);
+    set({ theme });
+  },
+  toggleTheme: () =>
+    set((state) => {
+      const next: ThemeMode = state.theme === 'dark' ? 'light' : 'dark';
+      applyThemeToDocument(next);
+      return { theme: next };
+    }),
   clearError: () => set({ error: null }),
 }));

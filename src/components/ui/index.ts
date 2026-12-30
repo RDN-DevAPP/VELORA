@@ -15,3 +15,6 @@ export type { ModalProps } from './Modal';
 
 export { StatusIndicator } from './StatusIndicator';
 export type { StatusIndicatorProps, ConnectionStatus } from './StatusIndicator';
+
+export { ThemeToggle } from './ThemeToggle';
+export type { ThemeToggleProps } from './ThemeToggle';

@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Modal, StatusIndicator } from '@/components/ui';
+import { Badge, Button, Modal, StatusIndicator, ThemeToggle } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { ALL_OWNER_NAV_ITEMS, OWNER_NAV_GROUPS } from './navigation';
 
@@ -344,6 +344,7 @@ export const OwnerLayout: React.FC = () => {
               label={govPaired ? 'Pemda Tersinkron' : 'Pemda Offline'}
               compact
             />
+            <ThemeToggle variant="surface" />
           </div>
         </header>
 

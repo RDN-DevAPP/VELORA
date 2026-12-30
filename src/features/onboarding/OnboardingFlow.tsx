@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Card, Input, Modal, StatusIndicator } from '@/components/ui';
+import { Badge, Button, Card, Input, Modal, StatusIndicator, ThemeToggle } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import type { BusinessTier } from '@/types/app';
 
@@ -118,6 +118,7 @@ export const OnboardingFlow: React.FC = () => {
             <Badge variant="navy" className="bg-white/10 text-white/90 border border-white/15">
               Platform: {isMobile ? 'Mobile / Tablet' : 'Desktop'}
             </Badge>
+            <ThemeToggle variant="navy" />
             <StatusIndicator status="offline_local" compact />
           </div>
         </div>

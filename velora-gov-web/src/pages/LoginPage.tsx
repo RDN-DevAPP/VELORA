@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Lock, Mail } from 'lucide-react';
 import { apiFetch, setAuthToken, type GovUser } from '../lib/api';
+import { GovThemeToggle } from '../components/GovThemeToggle';
 
 interface LoginPageProps {
   onLoggedIn: (user: GovUser) => void;
@@ -31,14 +32,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoggedIn }) => {
   };
 
   return (
-    <div className="min-h-screen bg-velora-navy flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-[16px] shadow-2xl p-8 space-y-6">
+    <div className="min-h-screen bg-velora-navy flex items-center justify-center p-6 relative">
+      <div className="absolute top-5 right-5">
+        <GovThemeToggle variant="floating" />
+      </div>
+      <div className="w-full max-w-md bg-white rounded-[16px] shadow-2xl p-8 space-y-6 border border-velora-border">
         <div className="text-center space-y-2">
-          <img
-            src="/velora-logo.png"
-            alt="VELORA — Smart Transactions, Smarter Regions."
-            className="mx-auto h-28 w-auto object-contain"
-          />
+          <div className="inline-block rounded-[12px] bg-white keep-light px-4 py-2">
+            <img
+              src="/velora-logo.png"
+              alt="VELORA — Smart Transactions, Smarter Regions."
+              className="mx-auto h-24 w-auto object-contain"
+            />
+          </div>
           <p className="text-xs font-bold uppercase tracking-wider text-velora-blue">
             GOV &amp; INSIGHT — Command Center Pemerintah Daerah
           </p>

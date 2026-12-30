@@ -222,7 +222,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <p className="font-display text-base font-extrabold text-velora-navy">
                   {qrisData.merchantName}
                 </p>
-                <div className="p-3.5 rounded-[14px] bg-white border border-velora-border shadow-velora-sm">
+                <div className="p-3.5 rounded-[14px] bg-white keep-light border border-velora-border shadow-velora-sm">
                   <QRCodeSVG
                     value={qrisData.qrString}
                     size={210}

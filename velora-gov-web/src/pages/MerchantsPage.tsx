@@ -343,7 +343,7 @@ export const MerchantsPage: React.FC = () => {
               Simpan API Token ini sekarang! Token hanya ditampilkan satu kali untuk keamanan.
             </p>
             <div className="flex justify-center">
-              <div className="p-3 rounded-[12px] border border-velora-border bg-white">
+              <div className="p-3 rounded-[12px] border border-velora-border bg-white keep-light">
                 <QRCodeSVG
                   value={JSON.stringify({
                     server_url: createdResult.serverUrl,

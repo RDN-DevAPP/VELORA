@@ -266,7 +266,7 @@ export const ProOutletsPage: React.FC = () => {
       >
         {pairingSession && (
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="p-3.5 rounded-[14px] bg-white border border-velora-border">
+            <div className="p-3.5 rounded-[14px] bg-white keep-light border border-velora-border">
               <QRCodeSVG
                 value={JSON.stringify({
                   ip: pairingSession.ip,

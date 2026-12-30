@@ -5,8 +5,10 @@ import {
   Database,
   Eye,
   EyeOff,
+  Moon,
   Percent,
   ShieldCheck,
+  Sun,
   Zap,
 } from 'lucide-react';
 import {
@@ -29,6 +31,8 @@ export const BusinessSettingsPage: React.FC = () => {
     hideLockedProMenus,
     setHideLockedProMenus,
     setBusinessTier,
+    theme,
+    setTheme,
   } = useAppStore();
 
   const currentTier: BusinessTier = appState?.businessTier ?? 'lite';
@@ -164,6 +168,58 @@ export const BusinessSettingsPage: React.FC = () => {
             </Button>
           </div>
         )}
+      </Card>
+
+      {/* Tampilan & Tema (Light / Dark Mode) */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Tampilan &amp; Tema Aplikasi</CardTitle>
+            <CardDescription>
+              Pilih mode terang (Light Mode) atau mode gelap (Dark Mode) sesuai kenyamanan mata.
+            </CardDescription>
+          </div>
+          <Badge variant={theme === 'dark' ? 'blue' : 'teal'}>
+            {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+          </Badge>
+        </CardHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`p-4 rounded-[12px] border-2 text-left transition-all flex items-center gap-3 ${
+              theme === 'light'
+                ? 'border-velora-teal bg-velora-teal-soft/50'
+                : 'border-velora-border hover:border-velora-blue/40'
+            }`}
+          >
+            <div className="h-10 w-10 rounded-[10px] bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <Sun className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-velora-navy">Light Mode</p>
+              <p className="text-xs text-velora-muted">Latar terang Cloud White (#F5F7FA)</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`p-4 rounded-[12px] border-2 text-left transition-all flex items-center gap-3 ${
+              theme === 'dark'
+                ? 'border-velora-blue bg-velora-blue-soft/60'
+                : 'border-velora-border hover:border-velora-blue/40'
+            }`}
+          >
+            <div className="h-10 w-10 rounded-[10px] bg-velora-navy text-velora-teal flex items-center justify-center shrink-0">
+              <Moon className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-velora-navy">Dark Mode</p>
+              <p className="text-xs text-velora-muted">Latar gelap Midnight Slate — nyaman di ruangan redup</p>
+            </div>
+          </button>
+        </div>
       </Card>
 
       {/* Profil & Konfigurasi Saat Ini */}

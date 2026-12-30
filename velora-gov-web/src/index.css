@@ -2,11 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --velora-cloud: 245 247 250;
+  --velora-border: 226 232 240;
+  --velora-slate: 71 85 105;
+  --velora-muted: 100 116 139;
+  --velora-teal-soft: 231 248 245;
+  --velora-blue-soft: 235 242 252;
+}
+
+.dark {
+  color-scheme: dark;
+  --velora-cloud: 9 19 33;
+  --velora-border: 30 53 84;
+  --velora-slate: 203 213 225;
+  --velora-muted: 148 163 184;
+  --velora-teal-soft: 14 54 54;
+  --velora-blue-soft: 20 43 78;
+}
+
 @layer base {
   html {
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background-color: #f5f7fa;
+    background-color: rgb(var(--velora-cloud));
     color: #142b4a;
+  }
+  html.dark {
+    background-color: #091321;
+    color: #f1f5f9;
   }
   h1,
   h2,
@@ -22,4 +46,90 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1, 'lnum' 1;
   }
+}
+
+/* Dark mode semantic overrides for VELORA GOV & INSIGHT */
+.dark .bg-white:not(.keep-light) {
+  background-color: #102036;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-100 {
+  background-color: #152842;
+}
+
+.dark .text-velora-navy:not(.keep-navy) {
+  color: #f1f5f9;
+}
+
+.dark .bg-velora-teal.text-velora-navy,
+.dark .bg-velora-teal .text-velora-navy {
+  color: #142b4a;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #1e3554;
+}
+
+.dark .divide-velora-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e3554;
+}
+
+.dark .hover\:bg-velora-cloud:hover,
+.dark .hover\:bg-slate-50:hover {
+  background-color: #172d4a;
+}
+
+.dark input:not([type='checkbox']):not([type='radio']),
+.dark select,
+.dark textarea {
+  background-color: #0d1b2e;
+  color: #f1f5f9;
+  border-color: #1e3554;
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.dark .text-amber-800,
+.dark .text-amber-700 {
+  color: #fde68a;
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+.dark .text-rose-800,
+.dark .text-rose-700 {
+  color: #fda4af;
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: #102036 !important;
+  border-color: #1e3554 !important;
+  color: #f1f5f9 !important;
+}
+
+.keep-light,
+.dark .keep-light {
+  background-color: #ffffff !important;
+  color: #142b4a !important;
 }

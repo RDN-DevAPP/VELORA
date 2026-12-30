@@ -26,7 +26,7 @@ export const VeloraLogo: React.FC<VeloraLogoProps> = ({
   return (
     <div className="inline-flex items-center gap-3 select-none">
       <div
-        className={`${iconSizes[size]} flex items-center justify-center shrink-0 bg-white shadow-velora-sm ring-1 ${
+        className={`${iconSizes[size]} flex items-center justify-center shrink-0 bg-white keep-light shadow-velora-sm ring-1 ${
           variant === 'light' ? 'ring-white/25' : 'ring-velora-border'
         }`}
       >

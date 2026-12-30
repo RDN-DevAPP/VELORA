@@ -21,7 +21,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Card, Input, Modal } from '@/components/ui';
+import { Badge, Button, Card, Input, Modal, ThemeToggle } from '@/components/ui';
 import { formatIDR, formatPercent } from '@/lib/format';
 import {
   ipcCalculateCartTotals,
@@ -501,6 +501,8 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
               Shift
             </Button>
           )}
+
+          <ThemeToggle variant="navy" />
 
           <button
             type="button"

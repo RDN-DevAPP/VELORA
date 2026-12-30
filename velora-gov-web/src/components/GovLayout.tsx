@@ -9,6 +9,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { setAuthToken, type GovUser } from '../lib/api';
+import { GovThemeToggle } from './GovThemeToggle';
 
 interface GovLayoutProps {
   user: GovUser;
@@ -38,7 +39,7 @@ export const GovLayout: React.FC<GovLayoutProps> = ({ user, onLogout }) => {
       <aside className="w-[270px] shrink-0 bg-velora-navy text-white flex flex-col sticky top-0 h-screen">
         <div className="px-5 py-5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-[10px] bg-white keep-light p-1 flex items-center justify-center shrink-0">
               <img src="/velora-mark.png" alt="Logo VELORA" className="h-full w-full object-contain" />
             </div>
             <div>
@@ -85,11 +86,12 @@ export const GovLayout: React.FC<GovLayoutProps> = ({ user, onLogout }) => {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-3">
+        <div className="p-4 border-t border-white/10 space-y-2.5">
           <div className="text-xs">
             <p className="font-bold text-white truncate">{user.name}</p>
             <p className="text-[11px] text-velora-teal uppercase font-semibold">{user.role}</p>
           </div>
+          <GovThemeToggle variant="sidebar" />
           <button
             type="button"
             onClick={handleLogout}

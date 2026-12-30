@@ -9,7 +9,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Card, StatusIndicator } from '@/components/ui';
+import { Badge, Button, Card, StatusIndicator, ThemeToggle } from '@/components/ui';
 import { ipcLoginCashierPin } from '@/lib/posTauri';
 import type { CashierSessionUserDto } from '@/types/pos';
 
@@ -92,6 +92,7 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
+          <ThemeToggle variant="navy" />
           {isCashierClient ? (
             <StatusIndicator
               status={hubOnline ? 'hub_active' : 'offline_local'}

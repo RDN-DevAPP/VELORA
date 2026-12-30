@@ -15,7 +15,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
-import { Badge, Button, Card, Input, Modal, StatusIndicator } from '@/components/ui';
+import { Badge, Button, Card, Input, Modal, StatusIndicator, ThemeToggle } from '@/components/ui';
 import {
   ipcCheckHubConnection,
   ipcDiscoverLocalHubs,
@@ -172,6 +172,7 @@ export const CashierPairingShell: React.FC = () => {
             <Smartphone className="h-3.5 w-3.5" />
             Kasir Client
           </Badge>
+          <ThemeToggle variant="navy" />
         </div>
       </header>
 
