@@ -62,34 +62,37 @@ jobs:
           npm ci
           npm run tauri build
 
-      # Salin installer ke nama file tetap agar tautan 1-klik /releases/latest/download/... selalu bekerja
-      - name: Stage Windows installers (fixed names)
+      # Salin installer dengan nama menyertakan versi rilis (contoh: VELORA-v1.0.5-Windows-Setup.exe)
+      - name: Stage Windows installers (versioned names)
         if: matrix.os_key == 'windows'
         shell: pwsh
         run: |
+          $ver = "${{ github.ref_name }}"
           New-Item -ItemType Directory -Force -Path release-assets | Out-Null
           $exe = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
-          if ($exe) { Copy-Item $exe.FullName "release-assets/VELORA-Windows-Setup.exe" }
+          if ($exe) { Copy-Item $exe.FullName "release-assets/VELORA-$ver-Windows-Setup.exe" }
           $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
-          if ($msi) { Copy-Item $msi.FullName "release-assets/VELORA-Windows.msi" }
+          if ($msi) { Copy-Item $msi.FullName "release-assets/VELORA-$ver-Windows.msi" }
           Get-ChildItem release-assets | Format-Table Name, @{Name="SizeMB";Expression={[math]::Round($_.Length/1MB,2)}}
 
-      - name: Stage macOS installer (fixed name)
+      - name: Stage macOS installer (versioned name)
         if: matrix.os_key == 'macos'
         run: |
+          VER="${{ github.ref_name }}"
           mkdir -p release-assets
           DMG=$(ls src-tauri/target/release/bundle/dmg/*.dmg | head -n 1)
-          if [ -n "$DMG" ]; then cp "$DMG" release-assets/VELORA-macOS.dmg; fi
+          if [ -n "$DMG" ]; then cp "$DMG" "release-assets/VELORA-${VER}-macOS.dmg"; fi
           ls -lh release-assets/
 
-      - name: Stage Linux installers (fixed names)
+      - name: Stage Linux installers (versioned names)
         if: matrix.os_key == 'linux'
         run: |
+          VER="${{ github.ref_name }}"
           mkdir -p release-assets
           DEB=$(ls src-tauri/target/release/bundle/deb/*.deb | head -n 1)
-          if [ -n "$DEB" ]; then cp "$DEB" release-assets/VELORA-Linux.deb; fi
+          if [ -n "$DEB" ]; then cp "$DEB" "release-assets/VELORA-${VER}-Linux.deb"; fi
           APPIMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
-          if [ -n "$APPIMG" ]; then cp "$APPIMG" release-assets/VELORA-Linux.AppImage; fi
+          if [ -n "$APPIMG" ]; then cp "$APPIMG" "release-assets/VELORA-${VER}-Linux.AppImage"; fi
           ls -lh release-assets/
 
       - name: Publish Desktop Installers to GitHub Release
@@ -193,21 +196,24 @@ jobs:
               -dname "CN=VELORA, OU=POS, O=RDN-DevAPP, L=Indonesia, C=ID"
           fi
 
+          VER="${{ github.ref_name }}"
+          APK_OUT="release-assets/VELORA-${VER}-Android.apk"
+
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$KEYSTORE_PATH" \
             --ks-pass "pass:$KS_PASS" \
             --ks-key-alias "$KEY_ALIAS" \
             --key-pass "pass:$KEY_PASS" \
-            --out release-assets/VELORA-Android.apk \
+            --out "$APK_OUT" \
             "$ALIGNED_APK"
 
-          "$BUILD_TOOLS/apksigner" verify --verbose release-assets/VELORA-Android.apk
-          ls -lh release-assets/VELORA-Android.apk
-      - name: Attach VELORA-Android.apk to GitHub Release
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK_OUT"
+          ls -lh "$APK_OUT"
+      - name: Attach Android APK to GitHub Release
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref_name }}
           draft: false
-          files: release-assets/VELORA-Android.apk
+          files: release-assets/VELORA-*-Android.apk
