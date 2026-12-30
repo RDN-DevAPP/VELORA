@@ -20,6 +20,7 @@ pub const HUB_VERSION: &str = "0.1.0";
 pub struct AuthenticatedDevice {
     pub device_id: String,
     pub outlet_id: String,
+    pub token_hash: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -125,6 +126,22 @@ pub fn sha256_hex(input: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(input.as_bytes());
     hex::encode(hasher.finalize())
+}
+
+/// Menghitung tanda tangan integritas SHA-256 atas payload JSON:
+/// `SHA256("{token_hash}:{timestamp}:{body}")`
+pub fn sign_payload_sha256(token_hash: &str, timestamp: &str, raw_body: &str) -> String {
+    sha256_hex(&format!("{}:{}:{}", token_hash, timestamp, raw_body))
+}
+
+pub fn verify_payload_sha256(
+    token_hash: &str,
+    timestamp: &str,
+    raw_body: &str,
+    provided_sig: &str,
+) -> bool {
+    let expected = sign_payload_sha256(token_hash, timestamp, raw_body);
+    expected.eq_ignore_ascii_case(provided_sig.trim())
 }
 
 fn generate_device_token() -> String {
@@ -507,8 +524,47 @@ async fn require_device_auth(
             "Akses perangkat ini telah dicabut oleh Owner Hub.",
         ),
         Some((device_id, outlet_id, _)) => {
-            req.extensions_mut()
-                .insert(AuthenticatedDevice { device_id, outlet_id });
+            // Verifikasi tanda tangan integritas SHA-256 bila header X-Velora-Signature-SHA256 dikirim
+            let sig_opt = req
+                .headers()
+                .get("x-velora-signature-sha256")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            let ts_opt = req
+                .headers()
+                .get("x-velora-timestamp")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+
+            if let Some(sig) = sig_opt {
+                let ts = ts_opt.unwrap_or_default();
+                let (parts, body) = req.into_parts();
+                let bytes = match axum::body::to_bytes(body, 10 * 1024 * 1024).await {
+                    Ok(b) => b,
+                    Err(_) => {
+                        return json_error(
+                            StatusCode::BAD_REQUEST,
+                            "BODY_READ_ERROR",
+                            "Gagal membaca payload request.",
+                        );
+                    }
+                };
+                let raw_str = String::from_utf8_lossy(&bytes);
+                if !verify_payload_sha256(&token_hash, &ts, &raw_str, &sig) {
+                    return json_error(
+                        StatusCode::UNAUTHORIZED,
+                        "INVALID_SHA256_SIGNATURE",
+                        "Tanda tangan integritas SHA-256 payload tidak valid.",
+                    );
+                }
+                req = Request::from_parts(parts, axum::body::Body::from(bytes));
+            }
+
+            req.extensions_mut().insert(AuthenticatedDevice {
+                device_id,
+                outlet_id,
+                token_hash,
+            });
             next.run(req).await
         }
     }

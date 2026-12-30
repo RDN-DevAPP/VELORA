@@ -40,11 +40,11 @@ jobs:
       matrix:
         include:
           - platform: windows-latest
-            args: ''
+            os_key: windows
           - platform: macos-latest
-            args: ''
+            os_key: macos
           - platform: ubuntu-22.04
-            args: ''
+            os_key: linux
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -53,34 +53,56 @@ jobs:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
       - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: matrix.os_key == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - name: Install frontend dependencies
-        run: npm ci
-      - name: Build Tauri Desktop Installer & Publish to GitHub Releases
-        uses: tauri-apps/tauri-action@v0
+      - name: Install dependencies & build Tauri Desktop
+        run: |
+          npm ci
+          npm run tauri build
+
+      # Salin installer ke nama file tetap agar tautan 1-klik /releases/latest/download/... selalu bekerja
+      - name: Stage Windows installers (fixed names)
+        if: matrix.os_key == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $exe = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
+          if ($exe) { Copy-Item $exe.FullName "release-assets/VELORA-Windows-Setup.exe" }
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
+          if ($msi) { Copy-Item $msi.FullName "release-assets/VELORA-Windows.msi" }
+
+      - name: Stage macOS installer (fixed name)
+        if: matrix.os_key == 'macos'
+        run: |
+          mkdir -p release-assets
+          DMG=$(ls src-tauri/target/release/bundle/dmg/*.dmg | head -n 1)
+          if [ -n "$DMG" ]; then cp "$DMG" release-assets/VELORA-macOS.dmg; fi
+
+      - name: Stage Linux installers (fixed names)
+        if: matrix.os_key == 'linux'
+        run: |
+          mkdir -p release-assets
+          DEB=$(ls src-tauri/target/release/bundle/deb/*.deb | head -n 1)
+          if [ -n "$DEB" ]; then cp "$DEB" release-assets/VELORA-Linux.deb; fi
+          APPIMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
+          if [ -n "$APPIMG" ]; then cp "$APPIMG" release-assets/VELORA-Linux.AppImage; fi
+
+      - name: Publish Desktop Installers to GitHub Release
+        uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: 'VELORA ${{ github.ref_name }}'
-          releaseBody: |
-            ## VELORA ${{ github.ref_name }} — Installer Multi-OS Siap Unduh
-            - **Windows:** `.exe` (NSIS) & `.msi`
-            - **macOS:** `.dmg`
-            - **Linux:** `.deb` & `.AppImage`
-            - **Android:** `.apk`
-
-            Lihat panduan instalasi & alur koneksi (Kasir ↔ Owner Hub ↔ Server Pemda) di `README.md`.
-          releaseDraft: false
+          tag_name: ${{ github.ref_name }}
+          name: 'VELORA ${{ github.ref_name }}'
+          draft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          files: release-assets/*
 
   build-android:
     name: Build Android APK & Attach to Release
-    needs: build-desktop
+    needs: verify-tests
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -104,11 +126,14 @@ jobs:
           npm ci
           npx tauri android init --ci || true
           npx tauri android build --apk
-      - name: Attach Android APK to GitHub Release
+          mkdir -p release-assets
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          if [ -n "$APK" ]; then cp "$APK" release-assets/VELORA-Android.apk; fi
+      - name: Attach VELORA-Android.apk to GitHub Release
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref_name }}
-          files: |
-            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          draft: false
+          files: release-assets/VELORA-Android.apk

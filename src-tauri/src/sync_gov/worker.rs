@@ -150,14 +150,23 @@ pub async fn run_gov_sync_cycle(
         let events_only: Vec<&GovBatchEvent> =
             sanitized_events.iter().map(|(_, ev, _)| ev).collect();
 
+        let raw_body = serde_json::json!({
+            "npwpd": npwpd,
+            "events": events_only
+        })
+        .to_string();
+        let ts = chrono::Utc::now().timestamp().to_string();
+        let api_token_hash = crate::hub_server::routes::sha256_hex(&api_token);
+        let sig = crate::hub_server::routes::sign_payload_sha256(&api_token_hash, &ts, &raw_body);
+
         match client
             .post(&endpoint)
             .bearer_auth(&api_token)
+            .header("Content-Type", "application/json")
             .header("X-Velora-NPWPD", &npwpd)
-            .json(&serde_json::json!({
-                "npwpd": npwpd,
-                "events": events_only
-            }))
+            .header("X-Velora-Timestamp", &ts)
+            .header("X-Velora-Signature-SHA256", &sig)
+            .body(raw_body)
             .send()
             .await
         {

@@ -221,6 +221,8 @@ async fn main() {
             header::AUTHORIZATION,
             header::CONTENT_TYPE,
             header::HeaderName::from_static("x-velora-npwpd"),
+            header::HeaderName::from_static("x-velora-timestamp"),
+            header::HeaderName::from_static("x-velora-signature-sha256"),
         ]);
 
     let app = Router::new()

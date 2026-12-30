@@ -1656,17 +1656,28 @@ pub async fn sync_pending_queue_to_hub(db: State<'_, DbState>) -> Result<SyncQue
     let mut failed_count = 0usize;
     let mut revoked = false;
     let base = format!("http://{}:{}", hub_ip, hub_port);
+    let token_hash = crate::hub_server::routes::sha256_hex(&device_token);
 
     for (queue_id, entity_type, payload_json) in pending_rows {
+        let ts = chrono::Utc::now().timestamp().to_string();
         let resp_res = match entity_type.as_str() {
             "transaction" => {
                 let tx_dto: Result<TransactionSyncDto, _> = serde_json::from_str(&payload_json);
                 match tx_dto {
                     Ok(t) => {
+                        let raw_body = serde_json::json!({ "transactions": [t] }).to_string();
+                        let sig = crate::hub_server::routes::sign_payload_sha256(
+                            &token_hash,
+                            &ts,
+                            &raw_body,
+                        );
                         client
                             .post(format!("{}/api/local/sync/transactions", base))
                             .bearer_auth(&device_token)
-                            .json(&serde_json::json!({ "transactions": [t] }))
+                            .header("Content-Type", "application/json")
+                            .header("X-Velora-Timestamp", &ts)
+                            .header("X-Velora-Signature-SHA256", &sig)
+                            .body(raw_body)
                             .send()
                             .await
                     }
@@ -1680,10 +1691,19 @@ pub async fn sync_pending_queue_to_hub(db: State<'_, DbState>) -> Result<SyncQue
                 let sh_dto: Result<ShiftSyncDto, _> = serde_json::from_str(&payload_json);
                 match sh_dto {
                     Ok(s) => {
+                        let raw_body = serde_json::to_string(&s).unwrap_or_default();
+                        let sig = crate::hub_server::routes::sign_payload_sha256(
+                            &token_hash,
+                            &ts,
+                            &raw_body,
+                        );
                         client
                             .post(format!("{}/api/local/sync/shifts", base))
                             .bearer_auth(&device_token)
-                            .json(&s)
+                            .header("Content-Type", "application/json")
+                            .header("X-Velora-Timestamp", &ts)
+                            .header("X-Velora-Signature-SHA256", &sig)
+                            .body(raw_body)
                             .send()
                             .await
                     }
@@ -1697,10 +1717,19 @@ pub async fn sync_pending_queue_to_hub(db: State<'_, DbState>) -> Result<SyncQue
                 let v_dto: Result<VoidSyncRequest, _> = serde_json::from_str(&payload_json);
                 match v_dto {
                     Ok(v) => {
+                        let raw_body = serde_json::to_string(&v).unwrap_or_default();
+                        let sig = crate::hub_server::routes::sign_payload_sha256(
+                            &token_hash,
+                            &ts,
+                            &raw_body,
+                        );
                         client
                             .post(format!("{}/api/local/sync/void", base))
                             .bearer_auth(&device_token)
-                            .json(&v)
+                            .header("Content-Type", "application/json")
+                            .header("X-Velora-Timestamp", &ts)
+                            .header("X-Velora-Signature-SHA256", &sig)
+                            .body(raw_body)
                             .send()
                             .await
                     }

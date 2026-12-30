@@ -188,10 +188,11 @@ pub async fn verify_merchant(
 }
 
 /// POST /api/v1/ingest/batch — Menerima batch Selective Sync transaksi & void_log dari Owner Hub Fase 6.
+/// Memverifikasi integritas payload menggunakan SHA-256 (`X-Velora-Signature-SHA256`).
 pub async fn ingest_batch(
     State(state): State<AppState>,
     headers: HeaderMap,
-    Json(req): Json<IngestBatchRequest>,
+    body_bytes: axum::body::Bytes,
 ) -> Response {
     let token = match extract_bearer(&headers) {
         Some(t) => t,
@@ -200,6 +201,18 @@ pub async fn ingest_batch(
                 StatusCode::UNAUTHORIZED,
                 "MISSING_TOKEN",
                 "Header Authorization Bearer API token wajib disertakan.",
+            );
+        }
+    };
+
+    let raw_body = String::from_utf8_lossy(&body_bytes);
+    let req: IngestBatchRequest = match serde_json::from_str(&raw_body) {
+        Ok(r) => r,
+        Err(e) => {
+            return err_resp(
+                StatusCode::BAD_REQUEST,
+                "INVALID_JSON",
+                format!("Payload JSON tidak valid: {}", e),
             );
         }
     };
@@ -220,6 +233,25 @@ pub async fn ingest_batch(
     }
 
     let token_hash = sha256_hex(&token);
+
+    // Verifikasi tanda tangan SHA-256 payload bila disertakan oleh Owner Hub
+    if let Some(provided_sig) = headers
+        .get("X-Velora-Signature-SHA256")
+        .and_then(|v| v.to_str().ok())
+    {
+        let ts = headers
+            .get("X-Velora-Timestamp")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        let expected_sig = sha256_hex(&format!("{}:{}:{}", token_hash, ts, raw_body));
+        if !expected_sig.eq_ignore_ascii_case(provided_sig.trim()) {
+            return err_resp(
+                StatusCode::UNAUTHORIZED,
+                "INVALID_SHA256_SIGNATURE",
+                "Verifikasi integritas SHA-256 payload gagal.",
+            );
+        }
+    }
 
     let merchant_row: Option<(Uuid, String, String, String)> = sqlx::query_as(
         "SELECT id, business_name, pbjt_sector, status
