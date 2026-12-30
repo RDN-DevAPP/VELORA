@@ -43,7 +43,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
-            className={`w-full h-11 rounded-[10px] bg-white border text-sm text-velora-navy placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
+            className={`w-full h-11 rounded-xl bg-white border text-sm text-velora-navy placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
               error
                 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
                 : 'border-velora-border hover:border-slate-300 focus:border-velora-blue focus:ring-velora-blue/20'

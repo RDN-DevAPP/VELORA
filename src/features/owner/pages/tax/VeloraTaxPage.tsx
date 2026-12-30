@@ -119,50 +119,45 @@ export const VeloraTaxPage: React.FC = () => {
         </div>
       )}
 
-      {/* Hero Card: Tax Wallet PBJT (Digital Blue #3977D5) */}
-      <Card
-        elevated
-        padding="lg"
-        className="bg-gradient-to-br from-[#3977D5] via-[#2F68BF] to-[#142B4A] text-white border-0"
-      >
+      {/* Hero Card: Tax Wallet PBJT */}
+      <Card elevated padding="lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="navy" size="sm" className="bg-white/15 text-white ring-0">
+              <Badge variant="blue" size="sm">
                 <Landmark className="h-3 w-3" /> VELORA TAX WALLET
               </Badge>
-              <Badge variant="navy" size="sm" className="bg-white/15 text-white ring-0">
+              <Badge variant="teal" size="sm">
                 Sektor: {summary?.pbjtSector || 'Makanan & Minuman'}
               </Badge>
-              <Badge variant="navy" size="sm" className="bg-white/15 text-white ring-0 tabular-nums-velora">
+              <Badge variant="neutral" size="sm" className="tabular-nums-velora">
                 Tarif {formatPercent(summary?.pbjtRate ?? 10)} ({summary?.pbjtMode || 'exclusive'})
               </Badge>
             </div>
-            <p className="text-xs text-white/80 font-medium pt-1">
+            <p className="text-xs text-velora-muted font-medium pt-1">
               Dana Titipan PBJT Siap Setor ({summary?.outletLabel || 'Outlet'})
             </p>
-            <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums-velora">
+            <p className="font-display text-3xl sm:text-4xl font-extrabold text-velora-navy tracking-tight tabular-nums-velora">
               {formatIDR(summary?.activeTaxWalletBalance ?? 0)}
             </p>
-            <p className="text-xs text-white/75 tabular-nums-velora">
-              NPWPD: <strong>{summary?.npwpd || 'Belum diisi (atur di Koneksi Server Pemda)'}</strong>
+            <p className="text-xs text-velora-slate tabular-nums-velora">
+              NPWPD: <strong className="text-velora-navy">{summary?.npwpd || 'Belum diisi (atur di Koneksi Server Pemda)'}</strong>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="flex items-center gap-2 px-3 h-10 rounded-[10px] bg-white/15 border border-white/25">
-              <Calendar className="h-4 w-4 text-white/80" />
+            <div className="flex items-center gap-2 px-3 h-10 rounded-xl bg-velora-cloud border border-velora-border">
+              <Calendar className="h-4 w-4 text-velora-blue" />
               <input
                 type="month"
                 value={periodMonth}
                 onChange={(e) => setPeriodMonth(e.target.value)}
-                className="bg-transparent text-xs font-bold text-white focus:outline-none tabular-nums-velora"
+                className="bg-transparent text-xs font-bold text-velora-navy focus:outline-none tabular-nums-velora"
               />
             </div>
             <Button
               variant="outline"
-              className="bg-white/15 border-white/30 text-white hover:bg-white/25"
-              leftIcon={<Download className="h-4 w-4" />}
+              leftIcon={<Download className="h-4 w-4 text-velora-blue" />}
               onClick={() => void handleExportCsv()}
             >
               Ekspor Lampiran CSV

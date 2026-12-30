@@ -74,23 +74,11 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner + Quick Actions */}
-      <Card
-        elevated
-        padding="lg"
-        className="bg-gradient-to-r from-velora-navy via-[#18355B] to-velora-navy text-white border-0"
-      >
+      <Card elevated padding="lg">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <Badge
-                variant={isPro ? 'blue' : 'teal'}
-                size="sm"
-                className={
-                  isPro
-                    ? 'bg-velora-blue text-white ring-0'
-                    : 'bg-velora-teal text-velora-navy font-bold ring-0'
-                }
-              >
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              <Badge variant={isPro ? 'blue' : 'teal'} size="sm">
                 {isPro ? (
                   <>
                     <Crown className="h-3 w-3" /> MODE BISNIS PRO
@@ -102,16 +90,16 @@ export const DashboardPage: React.FC = () => {
                 )}
               </Badge>
               {hubStatus?.status === 'running' && (
-                <Badge variant="navy" size="sm" className="bg-white/10 text-white/90 ring-0 tabular-nums-velora">
+                <Badge variant="neutral" size="sm" className="tabular-nums-velora">
                   Hub {hubStatus.localIp}:{hubStatus.port} • {hubStatus.activeDevicesCount} Kasir
                 </Badge>
               )}
             </div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">
+            <h2 className="font-display text-2xl font-extrabold text-velora-navy tracking-tight">
               Halo, {appState?.ownerName || 'Owner'}
             </h2>
-            <p className="text-xs sm:text-sm text-white/75 mt-1">
-              Ringkasan performa <strong>{appState?.config.businessName}</strong> (
+            <p className="text-xs sm:text-sm text-velora-slate mt-1">
+              Ringkasan performa <strong className="text-velora-navy">{appState?.config.businessName}</strong> (
               {appState?.outletName || 'Outlet Pusat'}) — pemisahan otomatis omzet bersih usaha dan
               dana titipan PBJT.
             </p>
@@ -119,8 +107,7 @@ export const DashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Button
               variant="outline"
-              className="bg-white/10 border-white/25 text-white hover:bg-white/20"
-              leftIcon={<ShoppingBag className="h-4 w-4" />}
+              leftIcon={<ShoppingBag className="h-4 w-4 text-velora-teal" />}
               onClick={() => navigate('/pos')}
             >
               Buka VELORA POS

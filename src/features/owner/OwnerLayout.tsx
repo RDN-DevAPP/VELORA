@@ -61,20 +61,12 @@ export const OwnerLayout: React.FC = () => {
   };
 
   const renderSidebarContent = (showMobileClose = false) => (
-    <div className="flex flex-col h-full bg-velora-navy text-white safe-pt safe-pb">
+    <div className="flex flex-col h-full bg-white border-r border-velora-border text-velora-slate safe-pt safe-pb">
       {/* Brand Header */}
-      <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between gap-2">
-        <VeloraLogo variant="light" size="sm" />
+      <div className="px-4 py-4 border-b border-velora-border flex items-center justify-between gap-2">
+        <VeloraLogo variant="dark" size="sm" />
         <div className="flex items-center gap-1.5 shrink-0">
-          <Badge
-            variant={isPro ? 'blue' : 'teal'}
-            size="sm"
-            className={
-              isPro
-                ? 'bg-velora-blue text-white ring-0'
-                : 'bg-velora-teal text-velora-navy keep-navy font-bold ring-0'
-            }
-          >
+          <Badge variant={isPro ? 'blue' : 'teal'} size="sm">
             {isPro ? (
               <>
                 <Crown className="h-3 w-3" />
@@ -91,7 +83,7 @@ export const OwnerLayout: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20"
+              className="p-1.5 rounded-xl bg-velora-cloud text-velora-slate hover:text-velora-navy hover:bg-slate-200/70 transition-colors"
               aria-label="Tutup menu"
             >
               <X className="h-4 w-4" />
@@ -102,14 +94,14 @@ export const OwnerLayout: React.FC = () => {
 
       {/* Business Identity Pill */}
       <div className="px-4 pt-4 pb-2">
-        <div className="rounded-[12px] bg-white/[0.06] border border-white/10 px-3.5 py-2.5">
-          <p className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">
+        <div className="rounded-xl bg-velora-cloud border border-velora-border px-3.5 py-2.5">
+          <p className="text-[10px] uppercase tracking-wider text-velora-muted font-bold">
             Owner Hub Aktif
           </p>
-          <p className="text-sm font-display font-bold text-white truncate mt-0.5">
+          <p className="text-sm font-display font-bold text-velora-navy truncate mt-0.5">
             {appState?.config.businessName || 'Bisnis VELORA'}
           </p>
-          <p className="text-xs text-white/65 truncate">
+          <p className="text-xs text-velora-muted truncate">
             {appState?.outletName || 'Outlet Pusat'}
           </p>
         </div>
@@ -124,15 +116,15 @@ export const OwnerLayout: React.FC = () => {
             return (
               <div
                 key={group.id}
-                className="px-2.5 py-2 rounded-[10px] bg-white/[0.04] border border-white/10 flex items-center justify-between"
+                className="px-3 py-2 rounded-xl bg-velora-cloud border border-velora-border flex items-center justify-between"
               >
-                <span className="text-[11px] font-bold tracking-wider text-white/45">
+                <span className="text-[11px] font-bold tracking-wider text-velora-muted">
                   MANAJEMEN PRO (TERSEMBUNYI)
                 </span>
                 <button
                   type="button"
                   onClick={() => setHideLockedProMenus(false)}
-                  className="text-white/60 hover:text-white p-1"
+                  className="text-velora-muted hover:text-velora-navy p-1"
                   title="Tampilkan menu Pro"
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -144,14 +136,14 @@ export const OwnerLayout: React.FC = () => {
           return (
             <div key={group.id}>
               <div className="px-2.5 mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold tracking-wider text-white/45">
+                <span className="text-[11px] font-bold tracking-wider text-velora-muted">
                   {group.title}
                 </span>
                 {isProGroup && !isPro && (
                   <button
                     type="button"
                     onClick={() => setHideLockedProMenus(true)}
-                    className="inline-flex items-center gap-1 text-[10px] text-white/50 hover:text-white/80 transition-colors"
+                    className="inline-flex items-center gap-1 text-[10px] text-velora-muted hover:text-velora-navy transition-colors"
                     title="Sembunyikan menu Pro"
                   >
                     <EyeOff className="h-3 w-3" />
@@ -171,13 +163,13 @@ export const OwnerLayout: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setUpgradeModalOpen(true)}
-                          className="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] text-xs font-medium text-white/45 hover:bg-white/[0.06] hover:text-white/75 transition-colors text-left"
+                          className="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-velora-muted hover:bg-velora-cloud hover:text-velora-slate transition-colors text-left"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
-                            <Icon className="h-4 w-4 shrink-0" />
+                            <Icon className="h-4 w-4 shrink-0 text-slate-400" />
                             <span className="truncate">{item.label}</span>
                           </span>
-                          <Lock className="h-3.5 w-3.5 shrink-0 text-white/35" />
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         </button>
                       </li>
                     );
@@ -190,10 +182,10 @@ export const OwnerLayout: React.FC = () => {
                         end={item.path === '/'}
                         onClick={() => setMobileMenuOpen(false)}
                         className={({ isActive }) =>
-                          `flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[10px] text-xs font-semibold transition-all ${
+                          `flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs transition-all ${
                             isActive
-                              ? 'bg-velora-teal text-velora-navy shadow-sm'
-                              : 'text-white/80 hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-velora-teal-soft text-velora-navy font-bold ring-1 ring-velora-teal/25'
+                              : 'font-medium text-velora-slate hover:bg-velora-cloud hover:text-velora-navy'
                           }`
                         }
                       >
@@ -202,7 +194,7 @@ export const OwnerLayout: React.FC = () => {
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon
                                 className={`h-4 w-4 shrink-0 ${
-                                  isActive ? 'text-velora-navy' : 'text-white/70'
+                                  isActive ? 'text-velora-teal' : 'text-velora-muted'
                                 }`}
                               />
                               <span className="truncate">{item.label}</span>
@@ -229,13 +221,13 @@ export const OwnerLayout: React.FC = () => {
 
               {/* CTA Aktifkan Mode Pro di bawah grup Manajemen Pro saat Lite */}
               {isProGroup && !isPro && (
-                <div className="mt-2.5 px-2">
+                <div className="mt-2.5 px-1">
                   <button
                     type="button"
                     onClick={() => setUpgradeModalOpen(true)}
-                    className="w-full py-2 px-3 rounded-[10px] bg-velora-blue/25 hover:bg-velora-blue/35 border border-velora-blue/40 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full py-2.5 px-3 rounded-xl bg-velora-blue-soft hover:bg-blue-100/80 border border-velora-blue/20 text-xs font-semibold text-velora-blue flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <Crown className="h-3.5 w-3.5 text-velora-teal" />
+                    <Crown className="h-3.5 w-3.5 text-velora-blue" />
                     Aktifkan Mode Pro
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
@@ -247,15 +239,15 @@ export const OwnerLayout: React.FC = () => {
       </nav>
 
       {/* Footer Sidebar */}
-      <div className="p-4 border-t border-white/10 text-[11px] text-white/55 flex items-center justify-between">
-        <span>VELORA v1.0.4</span>
+      <div className="p-4 border-t border-velora-border text-[11px] text-velora-muted flex items-center justify-between">
+        <span className="font-medium">VELORA v1.0.4</span>
         <button
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             navigate('/pengaturan');
           }}
-          className="text-velora-teal hover:underline font-semibold"
+          className="text-velora-blue hover:underline font-semibold"
         >
           Mode {isPro ? 'Pro' : 'Lite'}
         </button>

@@ -455,34 +455,34 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
       />
 
       {/* Top POS Header */}
-      <header className="bg-velora-navy text-white px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 shadow-md safe-pt">
-        <div className="flex items-center gap-3">
+      <header className="bg-white text-velora-navy border-b border-velora-border shadow-sm px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 safe-pt">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           {onBackToOwner && (
             <button
               type="button"
               onClick={onBackToOwner}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white"
+              className="p-2 rounded-xl bg-velora-cloud hover:bg-slate-200/70 text-velora-navy border border-velora-border transition-colors"
               title="Kembali ke Owner Dashboard"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
-          <VeloraLogo variant="light" size="sm" />
-          <div className="hidden sm:block pl-2 border-l border-white/15">
-            <p className="text-xs font-bold leading-tight flex items-center gap-2">
+          <VeloraLogo variant="dark" size="sm" />
+          <div className="hidden sm:block pl-2.5 border-l border-velora-border">
+            <p className="text-xs font-bold leading-tight text-velora-navy flex items-center gap-2">
               <span>{catalog?.outletName}</span>
-              <span className="px-2 py-0.5 rounded-full bg-velora-teal/20 text-velora-teal text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-velora-teal-soft text-[#0B806B] text-[10px] font-bold">
                 {getPosModeMeta(catalog?.posMode).label}
               </span>
             </p>
-            <p className="text-[11px] text-white/65">
+            <p className="text-[11px] text-velora-muted">
               Kasir: {cashier.name} ({cashier.role.toUpperCase()})
             </p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 bg-white/10 p-1 rounded-[10px]">
+        <div className="flex items-center gap-1 bg-velora-cloud border border-velora-border p-1 rounded-xl">
           {(
             [
               { id: 'checkout', label: 'Kasir', Icon: ShoppingBag },
@@ -494,13 +494,13 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`px-3 py-1.5 rounded-[8px] text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
                 activeTab === id
-                  ? 'bg-velora-teal text-velora-navy'
-                  : 'text-white/80 hover:text-white'
+                  ? 'bg-white text-velora-navy shadow-sm ring-1 ring-velora-border'
+                  : 'text-velora-slate hover:text-velora-navy'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className={`h-3.5 w-3.5 ${activeTab === id ? 'text-velora-teal' : 'text-velora-muted'}`} />
               <span>{label}</span>
             </button>
           ))}
@@ -512,7 +512,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
             <button
               type="button"
               onClick={() => void checkHubAndSync(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-velora-teal-soft border border-velora-teal/25 hover:bg-velora-teal/15 text-[#0B806B] text-[11px] font-semibold transition-colors"
               title="Sinkronisasi antrean ke Owner Hub"
             >
               <UploadCloud className={`h-3.5 w-3.5 text-velora-teal ${syncing ? 'animate-pulse' : ''}`} />
@@ -526,20 +526,19 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
             <Button
               variant="outline"
               size="sm"
-              className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-              leftIcon={<Wallet className="h-3.5 w-3.5" />}
+              leftIcon={<Wallet className="h-3.5 w-3.5 text-velora-blue" />}
               onClick={() => setCloseShiftOpen(true)}
             >
               Shift
             </Button>
           )}
 
-          <ThemeToggle variant="navy" />
+          <ThemeToggle variant="surface" />
 
           <button
             type="button"
             onClick={() => setCashier(null)}
-            className="p-2 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white transition-colors"
+            className="p-2 rounded-xl bg-velora-cloud hover:bg-rose-50 hover:text-rose-600 text-velora-slate border border-velora-border transition-colors"
             title="Kunci / Ganti Kasir"
           >
             <LogOut className="h-4 w-4" />
@@ -684,10 +683,10 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
               <button
                 type="button"
                 onClick={() => setSelectedCategoryId('all')}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   selectedCategoryId === 'all'
-                    ? 'bg-velora-navy dark:bg-velora-teal text-white dark:text-velora-navy keep-navy'
-                    : 'bg-white border border-velora-border text-velora-slate hover:bg-slate-50'
+                    ? 'bg-velora-teal-soft text-velora-navy ring-1 ring-velora-teal/35 shadow-sm'
+                    : 'bg-white border border-velora-border text-velora-slate hover:bg-velora-cloud hover:text-velora-navy'
                 }`}
               >
                 Semua Menu ({catalog?.products.length ?? 0})
@@ -697,10 +696,10 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                     selectedCategoryId === cat.id
-                      ? 'bg-velora-navy dark:bg-velora-teal text-white dark:text-velora-navy keep-navy'
-                      : 'bg-white border border-velora-border text-velora-slate hover:bg-slate-50'
+                      ? 'bg-velora-teal-soft text-velora-navy ring-1 ring-velora-teal/35 shadow-sm'
+                      : 'bg-white border border-velora-border text-velora-slate hover:bg-velora-cloud hover:text-velora-navy'
                   }`}
                 >
                   {cat.name}
@@ -728,16 +727,16 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                 </Button>
               </Card>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                 {filteredProducts.map((product) => (
                   <button
                     key={product.id}
                     type="button"
                     onClick={() => addProductToCart(product)}
-                    className="text-left p-3 sm:p-4 rounded-[14px] bg-white border border-velora-border hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[112px] min-w-0"
+                    className="text-left p-4 rounded-2xl bg-white border border-velora-border shadow-sm hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[120px] min-w-0"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-1">
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
                         <span className="text-[10px] font-mono text-velora-muted truncate">
                           {product.sku || 'SKU'}
                         </span>
@@ -753,7 +752,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                         {product.name}
                       </p>
                     </div>
-                    <p className="font-display text-sm sm:text-base font-extrabold text-velora-teal tabular-nums-velora mt-2.5">
+                    <p className="font-display text-sm sm:text-base font-extrabold text-velora-teal tabular-nums-velora mt-3">
                       {formatIDR(product.price)}
                     </p>
                   </button>

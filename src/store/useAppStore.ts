@@ -23,7 +23,6 @@ function resolveInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem('velora_theme');
     if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
   } catch {
     // ignore storage errors
   }

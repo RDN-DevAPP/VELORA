@@ -114,20 +114,16 @@ export const OnboardingFlow: React.FC = () => {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud flex flex-col">
       {/* Header Bar */}
-      <header className="bg-velora-navy text-white border-b border-white/10 safe-pt">
+      <header className="bg-white text-velora-navy border-b border-velora-border shadow-sm safe-pt">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 sm:gap-4">
           <div className="min-w-0">
-            <VeloraLogo variant="light" showTagline size="sm" />
+            <VeloraLogo variant="dark" showTagline size="sm" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <Badge
-              variant="navy"
-              size="sm"
-              className="hidden sm:inline-flex bg-white/10 text-white/90 border border-white/15"
-            >
+            <Badge variant="blue" size="sm" className="hidden sm:inline-flex">
               Platform: {isMobile ? 'Mobile / Tablet' : 'Desktop'}
             </Badge>
-            <ThemeToggle variant="navy" />
+            <ThemeToggle variant="surface" />
             <div className="hidden md:block">
               <StatusIndicator status="offline_local" compact />
             </div>

@@ -7,10 +7,10 @@
   --velora-cloud: 245 247 250;
   --velora-surface: 255 255 255;
   --velora-border: 226 232 240;
-  --velora-slate: 71 85 105;
+  --velora-slate: 51 65 85;
   --velora-muted: 100 116 139;
-  --velora-teal-soft: 231 248 245;
-  --velora-blue-soft: 235 242 252;
+  --velora-teal-soft: 230 247 244;
+  --velora-blue-soft: 239 246 255;
 }
 
 .dark {

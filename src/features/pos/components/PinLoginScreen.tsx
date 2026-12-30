@@ -75,24 +75,24 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-velora-navy text-white flex flex-col">
-      <header className="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud text-velora-navy flex flex-col">
+      <header className="bg-white border-b border-velora-border shadow-sm px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 safe-pt">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           {onBackToOwner && (
             <button
               type="button"
               onClick={onBackToOwner}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="p-2 rounded-xl bg-velora-cloud hover:bg-slate-200/70 text-velora-navy border border-velora-border transition-colors"
               title="Kembali ke Owner Dashboard"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
-          <VeloraLogo variant="light" size="sm" />
+          <VeloraLogo variant="dark" size="sm" />
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <ThemeToggle variant="navy" />
+        <div className="flex items-center gap-2">
+          <ThemeToggle variant="surface" />
           {isCashierClient ? (
             <StatusIndicator
               status={hubOnline ? 'hub_active' : 'offline_local'}
@@ -106,7 +106,7 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
               compact
             />
           ) : (
-            <Badge variant="teal" size="sm" className="bg-velora-teal text-velora-navy ring-0">
+            <Badge variant="teal" size="sm">
               Mode POS Owner Hub
             </Badge>
           )}
@@ -126,7 +126,7 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <Card elevated padding="lg" className="w-full max-w-sm bg-white text-velora-navy border-0">
+        <Card elevated padding="lg" className="w-full max-w-sm">
           <div className="text-center space-y-1.5 mb-5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-velora-cloud text-xs font-semibold text-velora-navy">
               <Store className="h-3.5 w-3.5 text-velora-teal" />

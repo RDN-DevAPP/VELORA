@@ -21,8 +21,8 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-velora-surface border border-velora-border/90 rounded-[14px] ${
-        elevated ? 'shadow-velora-card' : 'shadow-velora-sm'
+      className={`bg-velora-surface border border-velora-border rounded-2xl ${
+        elevated ? 'shadow-sm' : 'shadow-velora-sm'
       } ${paddingClasses[padding]} ${className}`}
       {...props}
     >

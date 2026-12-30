@@ -176,25 +176,25 @@ export const CashierPairingShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-navy text-white flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud text-velora-navy flex flex-col">
       {/* Top Bar */}
-      <header className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2 safe-pt">
-        <VeloraLogo variant="light" size="sm" />
+      <header className="bg-white border-b border-velora-border shadow-sm px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2 safe-pt">
+        <VeloraLogo variant="dark" size="sm" />
         <div className="flex items-center gap-2 shrink-0">
-          <Badge variant="blue" size="sm" className="bg-velora-blue text-white ring-0">
+          <Badge variant="blue" size="sm">
             <Smartphone className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Kasir Client</span>
             <span className="sm:hidden">Kasir</span>
           </Badge>
-          <ThemeToggle variant="navy" />
+          <ThemeToggle variant="surface" />
         </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-lg space-y-4">
           {isDesktopDevBypass && (
-            <div className="p-3 rounded-[12px] bg-amber-500/15 border border-amber-400/40 text-xs text-amber-100 flex items-start gap-2.5">
-              <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5">
+              <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
                 <strong>Mode Simulasi DEV Desktop:</strong> Diizinkan untuk menguji alur pairing LAN
                 dengan Owner Hub lokal.
@@ -204,7 +204,7 @@ export const CashierPairingShell: React.FC = () => {
 
           {isPaired ? (
             /* Layar Siap Bertransaksi (Setelah Pairing & Bootstrap Selesai) */
-            <Card elevated padding="lg" className="bg-white text-velora-navy border-0 space-y-5">
+            <Card elevated padding="lg" className="space-y-5">
               <div className="flex items-center justify-between gap-3">
                 <StatusIndicator
                   status={connStatus?.online ? 'hub_active' : 'offline_local'}
@@ -310,7 +310,7 @@ export const CashierPairingShell: React.FC = () => {
             </Card>
           ) : (
             /* Layar Pairing Kasir Client */
-            <Card elevated padding="lg" className="bg-white text-velora-navy border-0 space-y-5">
+            <Card elevated padding="lg" className="space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Badge variant="teal" size="sm" className="mb-1.5">
