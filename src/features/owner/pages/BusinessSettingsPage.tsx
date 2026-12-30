@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   CheckCircle2,
   Crown,
@@ -11,6 +11,7 @@ import {
   Sun,
   Zap,
 } from 'lucide-react';
+import { PosModeSelector, getPosModeMeta } from '@/components/pos/PosModeSelector';
 import {
   Badge,
   Button,
@@ -21,8 +22,9 @@ import {
   StatusIndicator,
 } from '@/components/ui';
 import { formatPercent } from '@/lib/format';
+import { ipcUpdateOutletPosMode } from '@/lib/posModesTauri';
 import { useAppStore } from '@/store/useAppStore';
-import type { BusinessTier } from '@/types/app';
+import type { BusinessTier, PosMode } from '@/types/app';
 
 export const BusinessSettingsPage: React.FC = () => {
   const {
@@ -33,9 +35,23 @@ export const BusinessSettingsPage: React.FC = () => {
     setBusinessTier,
     theme,
     setTheme,
+    hydrate,
   } = useAppStore();
 
   const currentTier: BusinessTier = appState?.businessTier ?? 'lite';
+  const currentPosMode: PosMode = appState?.config.posMode ?? 'fnb';
+  const [savingPosMode, setSavingPosMode] = useState(false);
+
+  const handleChangePosMode = async (mode: PosMode) => {
+    if (mode === currentPosMode || savingPosMode) return;
+    setSavingPosMode(true);
+    try {
+      await ipcUpdateOutletPosMode(mode);
+      await hydrate();
+    } finally {
+      setSavingPosMode(false);
+    }
+  };
 
   const handleSwitchTier = async (target: BusinessTier) => {
     if (target === currentTier) return;
@@ -168,6 +184,20 @@ export const BusinessSettingsPage: React.FC = () => {
             </Button>
           </div>
         )}
+      </Card>
+
+      {/* Mode Sektor Kasir PBJT */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Mode Kasir Adaptif (5 Sektor PBJT)</CardTitle>
+            <CardDescription>
+              Antarmuka Kasir (Mobile/Tablet) otomatis menyesuaikan sektor usaha outlet utama ini.
+            </CardDescription>
+          </div>
+          <Badge variant="teal">{getPosModeMeta(currentPosMode).label}</Badge>
+        </CardHeader>
+        <PosModeSelector value={currentPosMode} onChange={handleChangePosMode} />
       </Card>
 
       {/* Tampilan & Tema (Light / Dark Mode) */}

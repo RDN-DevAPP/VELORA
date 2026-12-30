@@ -10,6 +10,7 @@ import {
   Minus,
   PauseCircle,
   Plus,
+  Printer,
   QrCode,
   Search,
   ShoppingBag,
@@ -21,8 +22,16 @@ import {
   Wallet,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
+import { getPosModeMeta } from '@/components/pos/PosModeSelector';
 import { Badge, Button, Card, Input, Modal, ThemeToggle } from '@/components/ui';
 import { formatIDR, formatPercent } from '@/lib/format';
+import {
+  ipcHotelCompleteCheckout,
+  ipcRentalCompleteCheckout,
+  type HotelCheckoutCartDto,
+  type RentalCheckoutCartDto,
+} from '@/lib/posModesTauri';
+import { PosModeRouter } from '@/pages/pos/PosModeRouter';
 import {
   ipcCalculateCartTotals,
   ipcCreateTransaction,
@@ -108,6 +117,12 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
     isReprint: boolean;
   } | null>(null);
   const [closeShiftOpen, setCloseShiftOpen] = useState(false);
+
+  // State operasional khusus sektor (Hotel / Entertainment)
+  const [pendingHotelStayId, setPendingHotelStayId] = useState<string | null>(null);
+  const [pendingRentalSessionId, setPendingRentalSessionId] = useState<string | null>(null);
+  const [sectorRefreshSignal, setSectorRefreshSignal] = useState(0);
+  const [kitchenModalOpen, setKitchenModalOpen] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -354,6 +369,18 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
         setActiveHeldOrderId(null);
       }
 
+      if (pendingHotelStayId) {
+        await ipcHotelCompleteCheckout(pendingHotelStayId, receipt.id).catch(() => {});
+        setPendingHotelStayId(null);
+        setSectorRefreshSignal((s) => s + 1);
+      }
+
+      if (pendingRentalSessionId) {
+        await ipcRentalCompleteCheckout(pendingRentalSessionId, receipt.id).catch(() => {});
+        setPendingRentalSessionId(null);
+        setSectorRefreshSignal((s) => s + 1);
+      }
+
       setPaymentOpen(false);
       setReceiptModal({ receipt, isReprint: false });
 
@@ -442,7 +469,12 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
           )}
           <VeloraLogo variant="light" size="sm" />
           <div className="hidden sm:block pl-2 border-l border-white/15">
-            <p className="text-xs font-bold leading-tight">{catalog?.outletName}</p>
+            <p className="text-xs font-bold leading-tight flex items-center gap-2">
+              <span>{catalog?.outletName}</span>
+              <span className="px-2 py-0.5 rounded-full bg-velora-teal/20 text-velora-teal text-[10px] font-bold">
+                {getPosModeMeta(catalog?.posMode).label}
+              </span>
+            </p>
             <p className="text-[11px] text-white/65">
               Kasir: {cashier.name} ({cashier.role.toUpperCase()})
             </p>
@@ -525,36 +557,125 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
 
       {/* Main Workspace */}
       {activeTab === 'checkout' ? (
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
-          {/* LEFT: Katalog Produk */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3.5">
-            {/* Search & Barcode Bar */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex-1">
-                <Input
-                  placeholder="Cari menu atau SKU produk..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  leftAdornment={<Search className="h-4 w-4" />}
-                />
-              </div>
-              <Button
-                variant="secondary"
-                className="h-11"
-                leftIcon={<Barcode className="h-4 w-4" />}
-                onClick={() => setShowBarcodeModal(true)}
-              >
-                Barcode
-              </Button>
-              <Button
-                variant="outline"
-                className="h-11"
-                leftIcon={<Bookmark className="h-4 w-4" />}
-                onClick={() => setOpenBillsModalOpen(true)}
-              >
-                Open Bill ({heldOrders.length})
-              </Button>
-            </div>
+        <PosModeRouter
+          posMode={catalog?.posMode ?? 'fnb'}
+          outletId={catalog?.outletId ?? ''}
+          shiftId={activeShift?.id ?? ''}
+          cashierId={cashier.id}
+          pbjtRate={catalog?.pbjtRate ?? 10}
+          sectorRefreshSignal={sectorRefreshSignal}
+          onHotelCheckoutToPayment={(checkout: HotelCheckoutCartDto) => {
+            setPendingRentalSessionId(null);
+            setPendingHotelStayId(checkout.stayId);
+            setCart(
+              checkout.items.map((it, idx) => ({
+                lineId: `hotel-${checkout.stayId}-${idx}`,
+                productId: null,
+                productName: it.productName,
+                qty: it.qty,
+                unitPrice: it.unitPrice,
+                note: it.note ?? undefined,
+              }))
+            );
+            setDiscountAmount(checkout.depositAmount > 0 ? checkout.depositAmount : 0);
+            setPaymentOpen(true);
+          }}
+          onEntertainmentQuickTicketPay={(ticketName, qty, unitPrice) => {
+            setPendingHotelStayId(null);
+            setPendingRentalSessionId(null);
+            setCart([
+              {
+                lineId: `ticket-${Date.now()}`,
+                productId: null,
+                productName: ticketName,
+                qty,
+                unitPrice,
+              },
+            ]);
+            setDiscountAmount(0);
+            setPaymentOpen(true);
+          }}
+          onEntertainmentStopToPayment={(checkout: RentalCheckoutCartDto) => {
+            setPendingHotelStayId(null);
+            setPendingRentalSessionId(checkout.sessionId);
+            setCart([
+              {
+                lineId: `rental-${checkout.sessionId}`,
+                productId: null,
+                productName: checkout.item.productName,
+                qty: checkout.item.qty,
+                unitPrice: checkout.item.unitPrice,
+                note: checkout.item.note ?? undefined,
+              },
+            ]);
+            setDiscountAmount(0);
+            setPaymentOpen(true);
+          }}
+          onParkingReceiptIssued={(receipt) => {
+            setReceiptModal({ receipt, isReprint: false });
+            void refreshCatalog();
+            if (isCashierClient) void checkHubAndSync(true);
+          }}
+          onToast={showToast}
+          renderStandardCheckout={({ isRetailFast }) => (
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+              {/* LEFT: Katalog Produk */}
+              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3.5">
+                {/* Search & Barcode Bar */}
+                <div className="flex items-center gap-2.5">
+                  <div className="flex-1">
+                    <Input
+                      autoFocus={isRetailFast}
+                      placeholder={
+                        isRetailFast
+                          ? 'Scan Barcode / ketik SKU lalu tekan Enter...'
+                          : 'Cari menu atau SKU produk...'
+                      }
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (isRetailFast && e.key === 'Enter' && searchQuery.trim()) {
+                          const q = searchQuery.trim().toLowerCase();
+                          const match = (catalog?.products ?? []).find(
+                            (p) =>
+                              p.sku.toLowerCase() === q ||
+                              p.name.toLowerCase() === q
+                          );
+                          if (match) {
+                            e.preventDefault();
+                            addProductToCart(match);
+                            setSearchQuery('');
+                          }
+                        }
+                      }}
+                      leftAdornment={
+                        isRetailFast ? (
+                          <Barcode className="h-4 w-4 text-velora-teal" />
+                        ) : (
+                          <Search className="h-4 w-4" />
+                        )
+                      }
+                    />
+                  </div>
+                  <Button
+                    variant="secondary"
+                    className="h-11"
+                    leftIcon={<Barcode className="h-4 w-4" />}
+                    onClick={() => setShowBarcodeModal(true)}
+                  >
+                    Barcode
+                  </Button>
+                  {!isRetailFast && (
+                    <Button
+                      variant="outline"
+                      className="h-11"
+                      leftIcon={<Bookmark className="h-4 w-4" />}
+                      onClick={() => setOpenBillsModalOpen(true)}
+                    >
+                      Open Bill ({heldOrders.length})
+                    </Button>
+                  )}
+                </div>
 
             {/* Filter Kategori Horizontal */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -653,28 +774,42 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                   Keranjang ({cart.reduce((s, i) => s + i.qty, 0)})
                 </h2>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={cart.length === 0}
-                  leftIcon={<PauseCircle className="h-3.5 w-3.5" />}
-                  onClick={() => setHoldModalOpen(true)}
-                >
-                  Hold
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={cart.length < 2}
-                  leftIcon={<Split className="h-3.5 w-3.5" />}
-                  onClick={() => {
-                    setSplitSelectedIds([]);
-                    setSplitBillModalOpen(true);
-                  }}
-                >
-                  Split Bill
-                </Button>
+              <div className="flex items-center gap-1">
+                {!isRetailFast && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={cart.length === 0}
+                      leftIcon={<Printer className="h-3.5 w-3.5" />}
+                      onClick={() => setKitchenModalOpen(true)}
+                      title="Cetak Struk Dapur (Kitchen Checker)"
+                    >
+                      Dapur
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={cart.length === 0}
+                      leftIcon={<PauseCircle className="h-3.5 w-3.5" />}
+                      onClick={() => setHoldModalOpen(true)}
+                    >
+                      Hold
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={cart.length < 2}
+                      leftIcon={<Split className="h-3.5 w-3.5" />}
+                      onClick={() => {
+                        setSplitSelectedIds([]);
+                        setSplitBillModalOpen(true);
+                      }}
+                    >
+                      Split
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -795,11 +930,14 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                 disabled={cart.length === 0 || !activeShift}
                 onClick={() => setPaymentOpen(true)}
               >
-                Bayar {formatIDR(totals?.grandTotal ?? 0)}
+                {isRetailFast ? 'Bayar Cepat ' : 'Bayar '}
+                {formatIDR(totals?.grandTotal ?? 0)}
               </Button>
             </div>
           </Card>
         </div>
+          )}
+        />
       ) : activeTab === 'history' ? (
         <div className="flex-1 p-4 sm:p-6 max-w-5xl w-full mx-auto">
           <TransactionHistoryView
@@ -1028,6 +1166,53 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
         isReprint={receiptModal?.isReprint ?? false}
         onClose={() => setReceiptModal(null)}
       />
+
+      {/* Modal Cetak Struk Dapur (Kitchen Checker — Mode F&B) */}
+      <Modal
+        open={kitchenModalOpen}
+        onClose={() => setKitchenModalOpen(false)}
+        title="Struk Dapur (Kitchen Checker)"
+        description="Cetak daftar pesanan & catatan item untuk dapur/bar."
+        maxWidthClass="max-w-sm"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setKitchenModalOpen(false)}>
+              Tutup
+            </Button>
+            <Button
+              variant="primary"
+              leftIcon={<Printer className="h-4 w-4" />}
+              onClick={() => window.print()}
+            >
+              Cetak ke Dapur
+            </Button>
+          </>
+        }
+      >
+        <div
+          id="velora-thermal-receipt"
+          className="keep-light p-4 rounded-[10px] border border-velora-border font-mono text-xs space-y-2"
+        >
+          <div className="text-center border-b border-dashed border-slate-400 pb-2">
+            <p className="font-bold text-sm">*** KITCHEN CHECKER ***</p>
+            <p>{catalog?.outletName}</p>
+            <p className="text-[10px]">
+              Kasir: {cashier.name} • {new Date().toLocaleTimeString('id-ID')}
+            </p>
+          </div>
+          <div className="space-y-1.5 py-1">
+            {cart.map((item) => (
+              <div key={item.lineId} className="border-b border-dotted border-slate-300 pb-1">
+                <div className="flex justify-between font-bold">
+                  <span>{item.productName}</span>
+                  <span>x{item.qty}</span>
+                </div>
+                {item.note && <p className="text-[11px] italic">Catatan: {item.note}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </Modal>
 
       {/* Modal Tutup Shift & Kas Kecil */}
       <CloseShiftModal

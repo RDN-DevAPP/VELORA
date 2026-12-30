@@ -99,6 +99,7 @@ pub struct OutletProDto {
     pub name: String,
     pub address: String,
     pub phone: String,
+    pub pos_mode: String,
     pub is_active: bool,
     pub active_devices_count: i64,
     pub created_at: String,
@@ -111,6 +112,7 @@ pub struct UpsertOutletPayload {
     pub name: String,
     pub address: String,
     pub phone: String,
+    pub pos_mode: Option<String>,
     pub is_active: Option<bool>,
 }
 
@@ -391,7 +393,7 @@ pub fn list_outlets(db: State<'_, DbState>) -> Result<Vec<OutletProDto>, String>
 
     let mut stmt = conn
         .prepare(
-            "SELECT o.id, o.name, o.address, o.phone, o.is_active, o.created_at,
+            "SELECT o.id, o.name, o.address, o.phone, COALESCE(o.pos_mode, 'fnb'), o.is_active, o.created_at,
                     (SELECT COUNT(*) FROM paired_devices pd WHERE pd.outlet_id = o.id AND pd.is_revoked = 0)
              FROM outlets o
              ORDER BY o.created_at ASC",
@@ -400,15 +402,16 @@ pub fn list_outlets(db: State<'_, DbState>) -> Result<Vec<OutletProDto>, String>
 
     let rows = stmt
         .query_map([], |r| {
-            let active_int: i64 = r.get(4)?;
+            let active_int: i64 = r.get(5)?;
             Ok(OutletProDto {
                 id: r.get(0)?,
                 name: r.get(1)?,
                 address: r.get(2)?,
                 phone: r.get(3)?,
+                pos_mode: r.get(4)?,
                 is_active: active_int != 0,
-                created_at: r.get(5)?,
-                active_devices_count: r.get(6)?,
+                created_at: r.get(6)?,
+                active_devices_count: r.get(7)?,
             })
         })
         .map_err(|e| e.to_string())?;
@@ -435,24 +438,29 @@ pub fn upsert_outlet(
     let now = chrono::Utc::now().to_rfc3339();
     let is_active = payload.is_active.unwrap_or(true);
     let is_active_int = if is_active { 1 } else { 0 };
+    let pos_mode = crate::commands::pos_modes::normalize_pos_mode(
+        payload.pos_mode.as_deref().unwrap_or("fnb"),
+    );
     let id = payload
         .id
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
 
     conn.execute(
-        "INSERT INTO outlets (id, name, address, phone, is_active, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        "INSERT INTO outlets (id, name, address, phone, pos_mode, is_active, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
          ON CONFLICT(id) DO UPDATE SET
             name = excluded.name,
             address = excluded.address,
             phone = excluded.phone,
+            pos_mode = excluded.pos_mode,
             is_active = excluded.is_active",
         params![
             id,
             clean_name,
             payload.address.trim(),
             payload.phone.trim(),
+            pos_mode,
             is_active_int,
             now
         ],
@@ -472,6 +480,7 @@ pub fn upsert_outlet(
         name: clean_name.to_string(),
         address: payload.address.trim().to_string(),
         phone: payload.phone.trim().to_string(),
+        pos_mode,
         is_active,
         active_devices_count,
         created_at: now,

@@ -17,9 +17,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
+import { PosModeSelector } from '@/components/pos/PosModeSelector';
 import { Badge, Button, Card, Input, Modal, StatusIndicator, ThemeToggle } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
-import type { BusinessTier } from '@/types/app';
+import type { BusinessTier, PosMode } from '@/types/app';
 
 export const OnboardingFlow: React.FC = () => {
   const { appState, isMutating, error, clearError, completeOwnerOnboarding, completeCashierOnboarding } =
@@ -37,6 +38,7 @@ export const OnboardingFlow: React.FC = () => {
   const [ownerPin, setOwnerPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [businessTier, setBusinessTier] = useState<BusinessTier>('lite');
+  const [posMode, setPosMode] = useState<PosMode>('fnb');
   const [formError, setFormError] = useState<string | null>(null);
 
   const platform = appState?.platform ?? 'desktop';
@@ -102,6 +104,7 @@ export const OnboardingFlow: React.FC = () => {
         ownerName: ownerName.trim(),
         ownerPin,
         businessTier,
+        posMode,
       });
     } catch {
       // error ditampilkan dari store
@@ -401,6 +404,14 @@ export const OnboardingFlow: React.FC = () => {
                     className="tabular-nums-velora tracking-[0.25em]"
                     required
                   />
+                </div>
+
+                {/* Pilihan Mode Sektor Kasir (5 Mode PBJT) */}
+                <div>
+                  <label className="block text-xs font-semibold text-velora-navy mb-2">
+                    Mode Sektor Kasir (Sesuai Jenis Usaha PBJT)
+                  </label>
+                  <PosModeSelector value={posMode} onChange={setPosMode} compact />
                 </div>
 
                 {/* Pilihan Mode Bisnis Awal */}

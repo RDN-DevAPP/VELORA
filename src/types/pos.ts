@@ -1,3 +1,5 @@
+import type { PosMode } from './app';
+
 export interface UserPermissions {
   can_void?: boolean;
   can_refund?: boolean;
@@ -81,6 +83,7 @@ export interface QrisConfigDto {
 export interface PosCatalogDto {
   outletId: string;
   outletName: string;
+  posMode: PosMode;
   businessName: string;
   pbjtRate: number;
   pbjtMode: 'exclusive' | 'inclusive' | string;

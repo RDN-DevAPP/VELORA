@@ -42,6 +42,7 @@ function getBrowserFallbackState(): AppStateResponse {
       hubPort: 8420,
       deviceId: '',
       deviceName: '',
+      posMode: 'fnb',
     },
     isOnboarded: false,
     deviceRole: '',

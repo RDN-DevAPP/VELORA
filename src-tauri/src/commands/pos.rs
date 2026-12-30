@@ -106,6 +106,7 @@ pub struct QrisConfigDto {
 pub struct PosCatalogDto {
     pub outlet_id: String,
     pub outlet_name: String,
+    pub pos_mode: String,
     pub business_name: String,
     pub pbjt_rate: f64,
     pub pbjt_mode: String,
@@ -619,9 +620,20 @@ pub fn get_pos_catalog(
         )
         .unwrap_or(0);
 
+    let pos_mode: String = conn
+        .query_row(
+            "SELECT COALESCE(pos_mode, 'fnb') FROM outlets WHERE id = ?1",
+            params![resolved_outlet_id],
+            |r| r.get(0),
+        )
+        .ok()
+        .or_else(|| cfg.get("pos_mode").cloned().filter(|s| !s.is_empty()))
+        .unwrap_or_else(|| "fnb".to_string());
+
     Ok(PosCatalogDto {
         outlet_id: resolved_outlet_id,
         outlet_name,
+        pos_mode,
         business_name,
         pbjt_rate,
         pbjt_mode,
@@ -886,6 +898,17 @@ pub fn create_transaction(
     db: State<'_, DbState>,
     payload: CreateTransactionPayload,
 ) -> Result<TransactionReceiptDto, String> {
+    let mut conn = db
+        .conn
+        .lock()
+        .map_err(|_| "Gagal mengunci koneksi database".to_string())?;
+    create_transaction_with_conn(&mut conn, payload)
+}
+
+pub(crate) fn create_transaction_with_conn(
+    conn: &mut Connection,
+    payload: CreateTransactionPayload,
+) -> Result<TransactionReceiptDto, String> {
     if payload.items.is_empty() {
         return Err("Keranjang belanja masih kosong.".to_string());
     }
@@ -895,13 +918,8 @@ pub fn create_transaction(
         return Err("Metode pembayaran tidak valid.".to_string());
     }
 
-    let mut conn = db
-        .conn
-        .lock()
-        .map_err(|_| "Gagal mengunci koneksi database".to_string())?;
-
-    let (outlet_id, outlet_name) = resolve_default_outlet(&conn, payload.outlet_id.as_deref())?;
-    let cfg = get_all_config(&conn).unwrap_or_default();
+    let (outlet_id, outlet_name) = resolve_default_outlet(conn, payload.outlet_id.as_deref())?;
+    let cfg = get_all_config(conn).unwrap_or_default();
     let business_name = cfg.get("business_name").cloned().unwrap_or_default();
     let device_role = cfg.get("device_role").cloned().unwrap_or_default();
     let pbjt_rate = cfg

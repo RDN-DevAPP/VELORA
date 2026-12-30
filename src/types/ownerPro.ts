@@ -1,8 +1,11 @@
+import type { PosMode } from './app';
+
 export interface OutletProDto {
   id: string;
   name: string;
   address: string;
   phone: string;
+  posMode: PosMode;
   isActive: boolean;
   activeDevicesCount: number;
   createdAt: string;
@@ -13,6 +16,7 @@ export interface UpsertOutletPayload {
   name: string;
   address: string;
   phone: string;
+  posMode?: PosMode;
   isActive?: boolean;
 }
 

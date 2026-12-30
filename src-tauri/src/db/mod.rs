@@ -30,12 +30,28 @@ pub fn init_db(db_path: &Path) -> SqlResult<Connection> {
     conn.pragma_update(None, "foreign_keys", "ON")?;
     conn.pragma_update(None, "busy_timeout", 5000)?;
 
-    // Jalankan migrasi tabel terpadu V1, V2, V3, V4 & V5
+    // Jalankan migrasi tabel terpadu V1..V6
     conn.execute_batch(schema::MIGRATION_V1_SQL)?;
     conn.execute_batch(schema::MIGRATION_V2_SQL)?;
     conn.execute_batch(schema::MIGRATION_V3_SQL)?;
     conn.execute_batch(schema::MIGRATION_V4_SQL)?;
     conn.execute_batch(schema::MIGRATION_V5_SQL)?;
+    conn.execute_batch(schema::MIGRATION_V6_SQL)?;
+
+    // Tambah kolom pos_mode pada tabel outlets secara aman jika belum ada
+    let has_pos_mode: bool = conn
+        .prepare("PRAGMA table_info(outlets)")
+        .and_then(|mut stmt| {
+            let cols = stmt.query_map([], |r| r.get::<_, String>(1))?;
+            Ok(cols.filter_map(Result::ok).any(|c| c == "pos_mode"))
+        })
+        .unwrap_or(false);
+    if !has_pos_mode {
+        conn.execute(
+            "ALTER TABLE outlets ADD COLUMN pos_mode TEXT NOT NULL DEFAULT 'fnb'",
+            [],
+        )?;
+    }
 
     // Seed nilai default app_config jika belum ada
     for (key, default_val) in schema::DEFAULT_APP_CONFIG {
@@ -45,7 +61,7 @@ pub fn init_db(db_path: &Path) -> SqlResult<Connection> {
         )?;
     }
 
-    conn.pragma_update(None, "user_version", 5)?;
+    conn.pragma_update(None, "user_version", 6)?;
 
     Ok(conn)
 }
@@ -200,6 +216,9 @@ mod tests {
             "stock_opnames",
             "debt_payments",
             "pbjt_filings",
+            "hotel_stays",
+            "rental_sessions",
+            "parking_tickets",
         ];
 
         for table in expected_tables {

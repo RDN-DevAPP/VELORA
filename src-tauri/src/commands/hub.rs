@@ -492,21 +492,24 @@ pub async fn pair_with_hub(
     set_config(&tx, "pbjt_mode", &boot_data.pbjt_mode).map_err(|e| e.to_string())?;
     set_config(&tx, "paired_outlet_id", &boot_data.outlet.id).map_err(|e| e.to_string())?;
     set_config(&tx, "paired_outlet_name", &boot_data.outlet.name).map_err(|e| e.to_string())?;
+    set_config(&tx, "pos_mode", &boot_data.outlet.pos_mode).map_err(|e| e.to_string())?;
 
     // Upsert Outlet
     tx.execute(
-        "INSERT INTO outlets (id, name, address, phone, is_active, created_at)
-         VALUES (?1, ?2, ?3, ?4, 1, ?5)
+        "INSERT INTO outlets (id, name, address, phone, pos_mode, is_active, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6)
          ON CONFLICT(id) DO UPDATE SET
             name = excluded.name,
             address = excluded.address,
             phone = excluded.phone,
+            pos_mode = excluded.pos_mode,
             is_active = 1",
         params![
             boot_data.outlet.id,
             boot_data.outlet.name,
             boot_data.outlet.address,
             boot_data.outlet.phone,
+            boot_data.outlet.pos_mode,
             now
         ],
     )

@@ -11,6 +11,7 @@ import {
   QrCode,
   Smartphone,
 } from 'lucide-react';
+import { PosModeSelector, getPosModeMeta } from '@/components/pos/PosModeSelector';
 import { Badge, Button, Card, Input, Modal } from '@/components/ui';
 import {
   ipcListOutlets,
@@ -19,7 +20,7 @@ import {
 } from '@/lib/ownerProTauri';
 import { ipcGeneratePairingSession } from '@/lib/tauri';
 import { useAppStore } from '@/store/useAppStore';
-import type { PairingSessionDto } from '@/types/app';
+import type { PairingSessionDto, PosMode } from '@/types/app';
 import type { OutletProDto } from '@/types/ownerPro';
 
 export const ProOutletsPage: React.FC = () => {
@@ -34,6 +35,7 @@ export const ProOutletsPage: React.FC = () => {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [posMode, setPosMode] = useState<PosMode>('fnb');
   const [saving, setSaving] = useState(false);
 
   // Modal Quick QR Pairing per Cabang
@@ -63,6 +65,7 @@ export const ProOutletsPage: React.FC = () => {
     setName('');
     setAddress('');
     setPhone('');
+    setPosMode('fnb');
     setModalOpen(true);
   };
 
@@ -71,6 +74,7 @@ export const ProOutletsPage: React.FC = () => {
     setName(o.name);
     setAddress(o.address);
     setPhone(o.phone);
+    setPosMode(o.posMode || 'fnb');
     setModalOpen(true);
   };
 
@@ -84,6 +88,7 @@ export const ProOutletsPage: React.FC = () => {
         name: name.trim(),
         address: address.trim(),
         phone: phone.trim(),
+        posMode,
         isActive: editing ? editing.isActive : true,
       });
       setModalOpen(false);
@@ -157,9 +162,12 @@ export const ProOutletsPage: React.FC = () => {
                       <h3 className="font-display text-base font-extrabold text-velora-navy">
                         {o.name}
                       </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                         <Badge variant={o.isActive ? 'teal' : 'neutral'} size="sm">
                           {o.isActive ? 'Aktif' : 'Nonaktif'}
+                        </Badge>
+                        <Badge variant="navy" size="sm">
+                          {getPosModeMeta(o.posMode).label}
                         </Badge>
                         <Badge variant="blue" size="sm" className="tabular-nums-velora">
                           <Smartphone className="h-3 w-3" />
@@ -223,7 +231,7 @@ export const ProOutletsPage: React.FC = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Edit Cabang Outlet' : 'Tambah Cabang Outlet Baru'}
-        maxWidthClass="max-w-md"
+        maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
           <Input
@@ -233,18 +241,26 @@ export const ProOutletsPage: React.FC = () => {
             onChange={(e) => setName(e.target.value)}
             required
           />
-          <Input
-            label="Alamat"
-            placeholder="Jl. Kemang Raya No. 12"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-          <Input
-            label="Telepon / WhatsApp"
-            placeholder="0812-xxxx-xxxx"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Alamat"
+              placeholder="Jl. Kemang Raya No. 12"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+            <Input
+              label="Telepon / WhatsApp"
+              placeholder="0812-xxxx-xxxx"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-velora-navy mb-2">
+              Mode Kasir Sektor PBJT
+            </label>
+            <PosModeSelector value={posMode} onChange={setPosMode} compact />
+          </div>
           <div className="pt-2 flex justify-end gap-2.5">
             <Button variant="outline" onClick={() => setModalOpen(false)}>
               Batal

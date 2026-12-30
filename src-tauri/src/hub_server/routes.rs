@@ -45,12 +45,18 @@ pub struct PairRequest {
     pub allow_dev_desktop: bool,
 }
 
+fn default_pos_mode() -> String {
+    "fnb".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OutletInfoDto {
     pub id: String,
     pub name: String,
     pub address: String,
     pub phone: String,
+    #[serde(default = "default_pos_mode")]
+    pub pos_mode: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -358,7 +364,7 @@ async fn pair_handler(State(db): State<DbState>, Json(req): Json<PairRequest>) -
     }
 
     let outlet: OutletInfoDto = match conn.query_row(
-        "SELECT id, name, address, phone FROM outlets WHERE id = ?1",
+        "SELECT id, name, address, phone, COALESCE(pos_mode, 'fnb') FROM outlets WHERE id = ?1",
         params![outlet_id],
         |r| {
             Ok(OutletInfoDto {
@@ -366,6 +372,7 @@ async fn pair_handler(State(db): State<DbState>, Json(req): Json<PairRequest>) -
                 name: r.get(1)?,
                 address: r.get(2)?,
                 phone: r.get(3)?,
+                pos_mode: r.get(4)?,
             })
         },
     ) {
@@ -597,7 +604,7 @@ async fn sync_bootstrap_handler(
         .unwrap_or_else(|| "exclusive".to_string());
 
     let outlet = match conn.query_row(
-        "SELECT id, name, address, phone FROM outlets WHERE id = ?1",
+        "SELECT id, name, address, phone, COALESCE(pos_mode, 'fnb') FROM outlets WHERE id = ?1",
         params![auth.outlet_id],
         |r| {
             Ok(OutletInfoDto {
@@ -605,6 +612,7 @@ async fn sync_bootstrap_handler(
                 name: r.get(1)?,
                 address: r.get(2)?,
                 phone: r.get(3)?,
+                pos_mode: r.get(4)?,
             })
         },
     ) {

@@ -2,6 +2,7 @@ export type DeviceRole = 'owner_hub' | 'cashier_client' | '';
 export type BusinessTier = 'lite' | 'pro';
 export type PlatformKind = 'desktop' | 'mobile';
 export type PbjtMode = 'exclusive' | 'inclusive';
+export type PosMode = 'fnb' | 'retail_fast' | 'hotel' | 'entertainment' | 'parking';
 
 export interface AppConfig {
   isOnboarded: boolean;
@@ -17,6 +18,7 @@ export interface AppConfig {
   hubPort: number;
   deviceId: string;
   deviceName: string;
+  posMode: PosMode;
 }
 
 export interface AppStateResponse {
@@ -43,6 +45,7 @@ export interface OwnerOnboardingPayload {
   ownerName: string;
   ownerPin: string;
   businessTier: BusinessTier;
+  posMode?: PosMode;
 }
 
 export interface HubStatusDto {

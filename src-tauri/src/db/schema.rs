@@ -342,6 +342,64 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_pbjt_filings_outlet_period
     ON pbjt_filings(outlet_id, period_month);
 "#;
 
+pub const MIGRATION_V6_SQL: &str = r#"
+-- 22. Operasional Perhotelan (Mode Kasir 'hotel' — PBJT Jasa Perhotelan)
+CREATE TABLE IF NOT EXISTS hotel_stays (
+    id TEXT PRIMARY KEY,
+    outlet_id TEXT NOT NULL,
+    room_number TEXT NOT NULL,
+    guest_name TEXT NOT NULL,
+    check_in_at TEXT NOT NULL,
+    check_out_at TEXT,
+    nights INTEGER NOT NULL DEFAULT 1,
+    rate_per_night REAL NOT NULL DEFAULT 0,
+    deposit_amount REAL NOT NULL DEFAULT 0,
+    extras_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL CHECK (status IN ('checked_in', 'checked_out')),
+    transaction_id TEXT,
+    FOREIGN KEY (outlet_id) REFERENCES outlets(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_hotel_stays_outlet_status
+    ON hotel_stays(outlet_id, status);
+
+-- 23. Sesi Timer Ruangan / Lapangan / Hiburan (Mode Kasir 'entertainment' — PBJT Hiburan)
+CREATE TABLE IF NOT EXISTS rental_sessions (
+    id TEXT PRIMARY KEY,
+    outlet_id TEXT NOT NULL,
+    resource_name TEXT NOT NULL,
+    customer_name TEXT NOT NULL DEFAULT '',
+    started_at TEXT NOT NULL,
+    ended_at TEXT,
+    hourly_rate REAL NOT NULL DEFAULT 0,
+    status TEXT NOT NULL CHECK (status IN ('active', 'completed')),
+    transaction_id TEXT,
+    FOREIGN KEY (outlet_id) REFERENCES outlets(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_rental_sessions_outlet_status
+    ON rental_sessions(outlet_id, status);
+
+-- 24. Karcis Parkir (Mode Kasir 'parking' — PBJT Jasa Parkir)
+CREATE TABLE IF NOT EXISTS parking_tickets (
+    id TEXT PRIMARY KEY,
+    outlet_id TEXT NOT NULL,
+    ticket_no TEXT NOT NULL UNIQUE,
+    plate_number TEXT NOT NULL DEFAULT '',
+    vehicle_type TEXT NOT NULL CHECK (vehicle_type IN ('motor', 'mobil', 'bus_truk')),
+    entry_at TEXT NOT NULL,
+    exit_at TEXT,
+    pricing_mode TEXT NOT NULL CHECK (pricing_mode IN ('flat', 'hourly')),
+    rate_amount REAL NOT NULL DEFAULT 0,
+    status TEXT NOT NULL CHECK (status IN ('parked', 'exited')),
+    transaction_id TEXT,
+    FOREIGN KEY (outlet_id) REFERENCES outlets(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_parking_tickets_outlet_status
+    ON parking_tickets(outlet_id, status);
+"#;
+
 pub const DEFAULT_APP_CONFIG: &[(&str, &str)] = &[
     ("is_onboarded", "false"),
     ("device_role", ""),
@@ -356,6 +414,7 @@ pub const DEFAULT_APP_CONFIG: &[(&str, &str)] = &[
     ("gov_paired", "0"),
     ("gov_last_sync_at", ""),
     ("pbjt_sector", "Makanan & Minuman"),
+    ("pos_mode", "fnb"),
     // Konfigurasi Kasir Client (Fase 2)
     ("hub_ip", ""),
     ("hub_port", "8420"),

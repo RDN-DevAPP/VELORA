@@ -21,6 +21,7 @@ pub struct AppConfigDto {
     pub hub_port: u16,
     pub device_id: String,
     pub device_name: String,
+    pub pos_mode: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -51,6 +52,7 @@ pub struct OwnerOnboardingPayload {
     pub owner_name: String,
     pub owner_pin: String,
     pub business_tier: String,
+    pub pos_mode: Option<String>,
 }
 
 fn detect_platform() -> &'static str {
@@ -132,6 +134,16 @@ fn build_app_state(conn: &Connection, db_path: &str) -> Result<AppStateResponse,
         )
         .ok();
 
+    let outlet_pos_mode: String = conn
+        .query_row(
+            "SELECT COALESCE(pos_mode, 'fnb') FROM outlets WHERE is_active = 1 ORDER BY created_at ASC LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
+        .ok()
+        .or_else(|| cfg_map.get("pos_mode").cloned().filter(|s| !s.is_empty()))
+        .unwrap_or_else(|| "fnb".to_string());
+
     let config = AppConfigDto {
         is_onboarded,
         device_role: device_role.clone(),
@@ -146,6 +158,7 @@ fn build_app_state(conn: &Connection, db_path: &str) -> Result<AppStateResponse,
         hub_port,
         device_id,
         device_name,
+        pos_mode: outlet_pos_mode,
     };
 
     Ok(AppStateResponse {
@@ -209,6 +222,16 @@ pub fn complete_onboarding_owner(
         .filter(|s| s == "exclusive" || s == "inclusive")
         .unwrap_or_else(|| "exclusive".to_string());
 
+    let pos_mode = crate::commands::pos_modes::normalize_pos_mode(
+        payload.pos_mode.as_deref().unwrap_or("fnb"),
+    );
+    let default_sector = match pos_mode.as_str() {
+        "hotel" => "Perhotelan",
+        "entertainment" => "Hiburan",
+        "parking" => "Parkir",
+        _ => "Makanan & Minuman",
+    };
+
     let mut conn = state
         .conn
         .lock()
@@ -234,13 +257,14 @@ pub fn complete_onboarding_owner(
     .to_string();
 
     tx.execute(
-        "INSERT INTO outlets (id, name, address, phone, is_active, created_at)
-         VALUES (?1, ?2, ?3, ?4, 1, ?5)",
+        "INSERT INTO outlets (id, name, address, phone, pos_mode, is_active, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6)",
         params![
             outlet_id,
             outlet_name,
             payload.outlet_address.unwrap_or_default().trim(),
             payload.outlet_phone.unwrap_or_default().trim(),
+            pos_mode,
             now
         ],
     )
@@ -266,6 +290,8 @@ pub fn complete_onboarding_owner(
     set_config(&tx, "pbjt_rate", &format!("{:.2}", payload.pbjt_rate))
         .map_err(|e| e.to_string())?;
     set_config(&tx, "pbjt_mode", &pbjt_mode).map_err(|e| e.to_string())?;
+    set_config(&tx, "pos_mode", &pos_mode).map_err(|e| e.to_string())?;
+    set_config(&tx, "pbjt_sector", default_sector).map_err(|e| e.to_string())?;
 
     let details = serde_json::json!({
         "business_name": business_name,
