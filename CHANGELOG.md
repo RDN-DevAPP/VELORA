@@ -1,5 +1,9 @@
 # CHANGELOG — VELORA
 
+## [1.0.5] — 2026-12-30
+- Redesain antarmuka **VELORA (Owner Hub & Kasir POS)** ke gaya **minimalis modern bertema terang** (Cloud White `#F5F7FA`, permukaan Pure White `#FFFFFF`, sidebar Owner putih bersih dengan pill aktif `#E6F7F4`, radius `rounded-2xl` / `rounded-xl`, serta tanpa gradien berat).
+- Penamaan seluruh file installer rilis kini menyertakan nomor versi (`VELORA-v1.0.5-...`).
+
 ## [1.0.4] — 2026-12-30
 - Perbaikan tata letak mobile (kunci *viewport* anti-geser horizontal, *safe-area*, drawer & keranjang anti tumpang tindih, modal *scrollable*).
 - Perbaikan kontras warna Light & Dark Mode pada tombol, badge, indikator status, dan dropdown.
