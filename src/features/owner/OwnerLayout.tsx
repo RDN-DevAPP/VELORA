@@ -240,7 +240,7 @@ export const OwnerLayout: React.FC = () => {
 
       {/* Footer Sidebar */}
       <div className="p-4 border-t border-velora-border text-[11px] text-velora-muted flex items-center justify-between">
-        <span className="font-medium">VELORA v1.0.6</span>
+        <span className="font-medium">VELORA v1.0.7</span>
         <button
           type="button"
           onClick={() => {

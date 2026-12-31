@@ -5,7 +5,7 @@
 <h3 align="center">Offline-First POS, Manajemen Bisnis (Lite &amp; Pro) &amp; Pemantauan PBJT Pemerintah Daerah</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.6-13B89A?style=for-the-badge" alt="Version 1.0.6" />
+  <img src="https://img.shields.io/badge/Version-1.0.7-13B89A?style=for-the-badge" alt="Version 1.0.7" />
   <img src="https://img.shields.io/badge/Security-SHA--256%20Signed-142B4A?style=for-the-badge" alt="SHA-256 Signed" />
   <img src="https://img.shields.io/badge/Tauri-v2-3977D5?style=for-the-badge" alt="Tauri v2" />
   <img src="https://img.shields.io/badge/Rust-Axum%20%2B%20SQLite%20%2B%20PostgreSQL-142B4A?style=for-the-badge" alt="Rust" />
@@ -15,16 +15,16 @@
 
 ## Unduh Installer 1-Klik Langsung dari GitHub
 
-Klik tombol di bawah sesuai perangkat Anda — file installer akan **langsung terunduh dalam 1 klik** dari GitHub Releases terbaru (**v1.0.6**):
+Klik tombol di bawah sesuai perangkat Anda — file installer akan **langsung terunduh dalam 1 klik** dari GitHub Releases terbaru (**v1.0.7**):
 
 | Platform | Unduh Langsung (1-Klik) | Peran yang Didukung |
 | :--- | :--- | :--- |
-| **Windows (x64 .exe)** | [![Download Windows EXE](https://img.shields.io/badge/Download-VELORA--v1.0.6--Windows--Setup.exe-13B89A?style=for-the-badge&logo=windows)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-Windows-Setup.exe) | Owner Hub (Server Kasir + POS) |
-| **Windows (x64 .msi)** | [![Download Windows MSI](https://img.shields.io/badge/Download-VELORA--v1.0.6--Windows.msi-142B4A?style=for-the-badge&logo=windows)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-Windows.msi) | Owner Hub (Server Kasir + POS) |
-| **Android (.apk)** | [![Download Android APK](https://img.shields.io/badge/Download-VELORA--v1.0.6--Android.apk-13B89A?style=for-the-badge&logo=android)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-Android.apk) | **Kasir (Client)** & **Owner Hub Mobile** |
-| **macOS (.dmg)** | [![Download macOS DMG](https://img.shields.io/badge/Download-VELORA--v1.0.6--macOS.dmg-3977D5?style=for-the-badge&logo=apple)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-macOS.dmg) | Owner Hub (Server Kasir + POS) |
-| **Linux (.deb)** | [![Download Linux DEB](https://img.shields.io/badge/Download-VELORA--v1.0.6--Linux.deb-142B4A?style=for-the-badge&logo=ubuntu)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-Linux.deb) | Owner Hub (Server Kasir + POS) |
-| **Linux (.AppImage)** | [![Download Linux AppImage](https://img.shields.io/badge/Download-VELORA--v1.0.6--Linux.AppImage-142B4A?style=for-the-badge&logo=linux)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.6/VELORA-v1.0.6-Linux.AppImage) | Owner Hub (Server Kasir + POS) |
+| **Windows (x64 .exe)** | [![Download Windows EXE](https://img.shields.io/badge/Download-VELORA--v1.0.7--Windows--Setup.exe-13B89A?style=for-the-badge&logo=windows)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-Windows-Setup.exe) | Owner Hub (Server Kasir + POS) |
+| **Windows (x64 .msi)** | [![Download Windows MSI](https://img.shields.io/badge/Download-VELORA--v1.0.7--Windows.msi-142B4A?style=for-the-badge&logo=windows)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-Windows.msi) | Owner Hub (Server Kasir + POS) |
+| **Android (.apk)** | [![Download Android APK](https://img.shields.io/badge/Download-VELORA--v1.0.7--Android.apk-13B89A?style=for-the-badge&logo=android)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-Android.apk) | **Kasir (Client)** & **Owner Hub Mobile** |
+| **macOS (.dmg)** | [![Download macOS DMG](https://img.shields.io/badge/Download-VELORA--v1.0.7--macOS.dmg-3977D5?style=for-the-badge&logo=apple)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-macOS.dmg) | Owner Hub (Server Kasir + POS) |
+| **Linux (.deb)** | [![Download Linux DEB](https://img.shields.io/badge/Download-VELORA--v1.0.7--Linux.deb-142B4A?style=for-the-badge&logo=ubuntu)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-Linux.deb) | Owner Hub (Server Kasir + POS) |
+| **Linux (.AppImage)** | [![Download Linux AppImage](https://img.shields.io/badge/Download-VELORA--v1.0.7--Linux.AppImage-142B4A?style=for-the-badge&logo=linux)](https://github.com/RDN-DevAPP/VELORA/releases/download/v1.0.7/VELORA-v1.0.7-Linux.AppImage) | Owner Hub (Server Kasir + POS) |
 
 > Lihat semua rilis & catatan versi: [GitHub Releases](https://github.com/RDN-DevAPP/VELORA/releases)
 
@@ -114,4 +114,4 @@ Login default Super Admin di `http://localhost:5175`: **`admin@pemda.go.id`** / 
 ## Dokumentasi Lengkap
 - [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) — Panduan deployment server Pemda, backup PostgreSQL, build Multi-OS, dan SOP lapangan.
 - [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) — Audit keamanan, privasi *Selective Sync*, enkripsi SHA-256, RBAC, dan hardening backend.
-- [CHANGELOG.md](./CHANGELOG.md) — Catatan rilis lengkap Fase 1–8 (`v1.0.0` – `v1.0.6`).
+- [CHANGELOG.md](./CHANGELOG.md) — Catatan rilis lengkap Fase 1–8 (`v1.0.0` – `v1.0.7`).

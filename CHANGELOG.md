@@ -1,5 +1,10 @@
 # CHANGELOG — VELORA
 
+## [1.0.7] — 2026-12-31
+- Penataan tombol aksi & footer modal bersampingan simetris dalam 1 baris di mobile (Dashboard, Produk, Buku Kas, Monitoring Kasir, dan Modal).
+- Filter rentang waktu (`Hari Ini | 7 Hari | Bulan Ini`) dan tombol `Perbarui` digabung menjadi 1 baris penuh mepet kiri-kanan.
+- Perbaikan bug kontras pada komponen `Card` agar kartu KPI gelap (`bg-velora-navy text-white`) tidak tertimpa latar putih.
+
 ## [1.0.6] — 2026-12-31
 - Standar harga menu/produk kini **sudah termasuk PBJT (`inclusive`)** (termasuk migrasi otomatis V7 untuk database yang sudah terpasang).
 - Perbaikan izin kamera Android (`android.permission.CAMERA` di `AndroidManifest.xml` + permintaan izin runtime di `MainActivity.kt`) agar fitur Scan QR langsung berjalan.
