@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { VeloraLogo } from '@/components/brand/VeloraLogo';
 import { getPosModeMeta } from '@/components/pos/PosModeSelector';
-import { Badge, Button, Card, Input, Modal, ThemeToggle } from '@/components/ui';
+import { Badge, BarcodeScannerModal, Button, Card, Input, Modal, ThemeToggle } from '@/components/ui';
 import { formatIDR, formatPercent } from '@/lib/format';
 import { ProductIconBadge, resolveProductIconStyle } from '@/lib/productIcon';
 import {
@@ -251,9 +251,8 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
     );
   };
 
-  const handleBarcodeLookup = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = barcodeInput.trim().toLowerCase();
+  const handleBarcodeLookup = (rawCode: string) => {
+    const code = rawCode.trim().toLowerCase();
     if (!code) return;
     const found = (catalog?.products ?? []).find(
       (p) => p.sku.toLowerCase() === code || p.name.toLowerCase() === code
@@ -264,7 +263,8 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
       setShowBarcodeModal(false);
       showToast(`Ditambahkan: ${found.name}`);
     } else {
-      showToast(`Produk dengan SKU/Barcode "${barcodeInput}" tidak ditemukan.`);
+      setBarcodeInput(rawCode.trim());
+      showToast(`Produk dengan SKU/Barcode "${rawCode.trim()}" tidak ditemukan.`);
     }
   };
 
@@ -1041,32 +1041,14 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
         />
       </Modal>
 
-      {/* Modal Input / Scan Barcode */}
-      <Modal
+      {/* Modal Scan / Input Barcode SKU (Kamera + Scanner USB/Manual) */}
+      <BarcodeScannerModal
         open={showBarcodeModal}
         onClose={() => setShowBarcodeModal(false)}
-        title="Input / Scan Barcode SKU"
-        maxWidthClass="max-w-sm"
-      >
-        <form onSubmit={handleBarcodeLookup} className="space-y-4">
-          <Input
-            label="Kode Barcode / SKU"
-            placeholder="Scan atau ketik SKU (misal KP-001)"
-            value={barcodeInput}
-            onChange={(e) => setBarcodeInput(e.target.value)}
-            leftAdornment={<Barcode className="h-4 w-4" />}
-            autoFocus
-          />
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setShowBarcodeModal(false)}>
-              Batal
-            </Button>
-            <Button type="submit" variant="primary">
-              Tambahkan
-            </Button>
-          </div>
-        </form>
-      </Modal>
+        value={barcodeInput}
+        onChange={setBarcodeInput}
+        onSubmitCode={handleBarcodeLookup}
+      />
 
       {/* Modal Hold / Simpan Open Bill */}
       <Modal

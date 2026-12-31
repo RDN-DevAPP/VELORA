@@ -21,3 +21,6 @@ export type { ThemeToggleProps } from './ThemeToggle';
 
 export { QrScannerModal } from './QrScannerModal';
 export type { QrScannerModalProps } from './QrScannerModal';
+
+export { BarcodeScannerModal } from './BarcodeScannerModal';
+export type { BarcodeScannerModalProps } from './BarcodeScannerModal';
