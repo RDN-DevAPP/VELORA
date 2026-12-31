@@ -1,5 +1,11 @@
 # CHANGELOG — VELORA
 
+## [1.0.8] — 2026-12-31
+- Perbaikan **Cetak Struk** pada Android (menggunakan Android native `PrintManager` lewat `VeloraAndroidBridge` — mendukung printer thermal Bluetooth/Wi-Fi & PDF) dan Desktop (hidden iframe print).
+- Perbaikan **Kirim WhatsApp** pada Android (`Intent.ACTION_VIEW` / Share Sheet) dan Desktop (command Rust `open_external_url`), ditambah input opsional nomor WA pelanggan & tombol Salin Struk.
+- Penambahan pemindai kamera langsung pada modal **Scan / Input Barcode SKU** (`BarcodeScannerModal` — mendukung Barcode 1D via `BarcodeDetector` & QR SKU via `jsQR`) serta *safe-area* modal bawah.
+- Perbaikan header POS mobile (tombol Light/Dark & Keluar di kanan atas, tab Kasir/Riwayat/QRIS + Shift sejajar 1 baris) dan perbaikan *wrapping* `Badge` / teks banner *Koneksi Server Pemda* agar tidak keluar ke kanan.
+
 ## [1.0.7] — 2026-12-31
 - Penataan tombol aksi & footer modal bersampingan simetris dalam 1 baris di mobile (Dashboard, Produk, Buku Kas, Monitoring Kasir, dan Modal).
 - Filter rentang waktu (`Hari Ini | 7 Hari | Bulan Ini`) dan tombol `Perbarui` digabung menjadi 1 baris penuh mepet kiri-kanan.
