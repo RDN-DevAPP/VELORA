@@ -214,27 +214,27 @@ export const GovServerSyncPage: React.FC = () => {
             : 'border-velora-border bg-white'
         }
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
             <div
-              className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
+              className={`h-11 w-11 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center shrink-0 ${
                 isPaired
                   ? 'bg-velora-teal text-white'
                   : 'bg-slate-100 text-velora-slate'
               }`}
             >
-              {isPaired ? <Cloud className="h-6 w-6" /> : <CloudOff className="h-6 w-6" />}
+              {isPaired ? <Cloud className="h-5 w-5 sm:h-6 sm:w-6" /> : <CloudOff className="h-5 w-5 sm:h-6 sm:w-6" />}
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               {isPaired ? (
                 <>
                   <Badge variant="teal" size="sm" className="mb-1.5">
                     Terhubung ke {status?.govRegionName || 'Server Pemda'}
                   </Badge>
-                  <h2 className="font-display text-lg font-extrabold text-velora-navy">
+                  <h2 className="font-display text-base sm:text-lg font-extrabold text-velora-navy break-words">
                     Selective Sync Aktif
                   </h2>
-                  <p className="text-xs text-velora-slate mt-0.5 tabular-nums-velora">
+                  <p className="text-xs text-velora-slate mt-0.5 tabular-nums-velora break-all sm:break-words">
                     Endpoint: <code>{status?.govServerUrl}</code> • Terakhir Sync:{' '}
                     {status?.govLastSyncAt
                       ? new Date(status.govLastSyncAt).toLocaleString('id-ID')
@@ -244,12 +244,12 @@ export const GovServerSyncPage: React.FC = () => {
               ) : (
                 <>
                   <Badge variant="neutral" size="sm" className="mb-1.5">
-                    Mode Lokal / Standalone — Data belum terhubung ke Server Pemda
+                    Mode Lokal / Standalone — Belum Terhubung
                   </Badge>
-                  <h2 className="font-display text-lg font-extrabold text-velora-navy">
+                  <h2 className="font-display text-base sm:text-lg font-extrabold text-velora-navy break-words">
                     Koneksi Server Pemerintah Daerah
                   </h2>
-                  <p className="text-xs text-velora-slate mt-0.5">
+                  <p className="text-xs text-velora-slate mt-0.5 break-words">
                     Hubungkan ke server Bapenda/Pemda atau gunakan <code>mock://pemda-test</code>{' '}
                     untuk pengujian simulasi Selective Sync di Fase 6.
                   </p>

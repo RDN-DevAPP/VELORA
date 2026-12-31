@@ -456,77 +456,93 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
       />
 
       {/* Top POS Header */}
-      <header className="bg-white text-velora-navy border-b border-velora-border shadow-sm px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30 safe-pt">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          {onBackToOwner && (
+      <header className="bg-white text-velora-navy border-b border-velora-border shadow-sm px-3 sm:px-5 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sticky top-0 z-30 safe-pt">
+        {/* Baris 1 (Mobile): Kiri = Back + Logo | Kanan Atas = Sync + Theme + Keluar */}
+        <div className="flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {onBackToOwner && (
+              <button
+                type="button"
+                onClick={onBackToOwner}
+                className="p-2 rounded-xl bg-velora-cloud hover:bg-slate-200/70 text-velora-navy border border-velora-border transition-colors shrink-0"
+                title="Kembali ke Owner Dashboard"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+            )}
+            <VeloraLogo variant="dark" size="sm" />
+            <div className="hidden sm:block pl-2.5 border-l border-velora-border min-w-0">
+              <p className="text-xs font-bold leading-tight text-velora-navy flex items-center gap-2 truncate">
+                <span className="truncate">{catalog?.outletName}</span>
+                <span className="px-2 py-0.5 rounded-full bg-velora-teal-soft text-[#0B806B] text-[10px] font-bold shrink-0">
+                  {getPosModeMeta(catalog?.posMode).label}
+                </span>
+              </p>
+              <p className="text-[11px] text-velora-muted truncate">
+                Kasir: {cashier.name} ({cashier.role.toUpperCase()})
+              </p>
+            </div>
+          </div>
+
+          {/* Kanan Atas (Mobile): Sync + ThemeToggle + Tombol Keluar */}
+          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+            {isCashierClient && (
+              <button
+                type="button"
+                onClick={() => void checkHubAndSync(true)}
+                className="inline-flex items-center gap-1 px-2 h-9 rounded-xl bg-velora-teal-soft border border-velora-teal/25 text-[#0B806B] text-[11px] font-semibold"
+                title="Sinkronisasi antrean ke Owner Hub"
+              >
+                <UploadCloud className={`h-3.5 w-3.5 text-velora-teal ${syncing ? 'animate-pulse' : ''}`} />
+                <span className="tabular-nums-velora">
+                  {catalog?.pendingSyncCount ? catalog.pendingSyncCount : hubOnline ? 'OK' : 'Off'}
+                </span>
+              </button>
+            )}
+            <ThemeToggle variant="surface" />
             <button
               type="button"
-              onClick={onBackToOwner}
-              className="p-2 rounded-xl bg-velora-cloud hover:bg-slate-200/70 text-velora-navy border border-velora-border transition-colors"
-              title="Kembali ke Owner Dashboard"
+              onClick={() => setCashier(null)}
+              className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-velora-cloud hover:bg-rose-50 hover:text-rose-600 text-velora-slate border border-velora-border transition-colors"
+              title="Kunci / Ganti Kasir"
+              aria-label="Kunci / Ganti Kasir"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <LogOut className="h-4 w-4" />
             </button>
-          )}
-          <VeloraLogo variant="dark" size="sm" />
-          <div className="hidden sm:block pl-2.5 border-l border-velora-border">
-            <p className="text-xs font-bold leading-tight text-velora-navy flex items-center gap-2">
-              <span>{catalog?.outletName}</span>
-              <span className="px-2 py-0.5 rounded-full bg-velora-teal-soft text-[#0B806B] text-[10px] font-bold">
-                {getPosModeMeta(catalog?.posMode).label}
-              </span>
-            </p>
-            <p className="text-[11px] text-velora-muted">
-              Kasir: {cashier.name} ({cashier.role.toUpperCase()})
-            </p>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 bg-velora-cloud border border-velora-border p-1 rounded-xl">
-          {(
-            [
-              { id: 'checkout', label: 'Kasir', Icon: ShoppingBag },
-              { id: 'history', label: 'Riwayat', Icon: History },
-              { id: 'qris', label: 'QRIS', Icon: QrCode },
-            ] as const
-          ).map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
-                activeTab === id
-                  ? 'bg-white text-velora-navy shadow-sm ring-1 ring-velora-border'
-                  : 'text-velora-slate hover:text-velora-navy'
-              }`}
-            >
-              <Icon className={`h-3.5 w-3.5 ${activeTab === id ? 'text-velora-teal' : 'text-velora-muted'}`} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {isCashierClient && (
-            <button
-              type="button"
-              onClick={() => void checkHubAndSync(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-velora-teal-soft border border-velora-teal/25 hover:bg-velora-teal/15 text-[#0B806B] text-[11px] font-semibold transition-colors"
-              title="Sinkronisasi antrean ke Owner Hub"
-            >
-              <UploadCloud className={`h-3.5 w-3.5 text-velora-teal ${syncing ? 'animate-pulse' : ''}`} />
-              <span className="tabular-nums-velora">
-                {catalog?.pendingSyncCount ? `Sync (${catalog.pendingSyncCount})` : hubOnline ? 'Hub OK' : 'Offline'}
-              </span>
-            </button>
-          )}
+        {/* Baris 2 (Mobile) / Tengah-Kanan (Desktop): Tab Kasir/Riwayat/QRIS + Shift rata satu baris */}
+        <div className="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto min-w-0">
+          <div className="flex-1 lg:flex-none grid grid-cols-3 lg:flex items-center gap-1 bg-velora-cloud border border-velora-border p-1 rounded-xl min-w-0">
+            {(
+              [
+                { id: 'checkout', label: 'Kasir', Icon: ShoppingBag },
+                { id: 'history', label: 'Riwayat', Icon: History },
+                { id: 'qris', label: 'QRIS', Icon: QrCode },
+              ] as const
+            ).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`h-8 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all min-w-0 ${
+                  activeTab === id
+                    ? 'bg-white text-velora-navy shadow-sm ring-1 ring-velora-border'
+                    : 'text-velora-slate hover:text-velora-navy'
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${activeTab === id ? 'text-velora-teal' : 'text-velora-muted'}`} />
+                <span className="truncate">{label}</span>
+              </button>
+            ))}
+          </div>
 
           {activeShift && (
             <Button
               variant="outline"
               size="sm"
+              className="h-[42px] px-2.5 sm:px-3.5 shrink-0"
               leftIcon={<Wallet className="h-3.5 w-3.5 text-velora-blue" />}
               onClick={() => setCloseShiftOpen(true)}
             >
@@ -534,16 +550,32 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
             </Button>
           )}
 
-          <ThemeToggle variant="surface" />
-
-          <button
-            type="button"
-            onClick={() => setCashier(null)}
-            className="p-2 rounded-xl bg-velora-cloud hover:bg-rose-50 hover:text-rose-600 text-velora-slate border border-velora-border transition-colors"
-            title="Kunci / Ganti Kasir"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          {/* Kontrol Kanan Desktop */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {isCashierClient && (
+              <button
+                type="button"
+                onClick={() => void checkHubAndSync(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-velora-teal-soft border border-velora-teal/25 hover:bg-velora-teal/15 text-[#0B806B] text-[11px] font-semibold transition-colors"
+                title="Sinkronisasi antrean ke Owner Hub"
+              >
+                <UploadCloud className={`h-3.5 w-3.5 text-velora-teal ${syncing ? 'animate-pulse' : ''}`} />
+                <span className="tabular-nums-velora">
+                  {catalog?.pendingSyncCount ? `Sync (${catalog.pendingSyncCount})` : hubOnline ? 'Hub OK' : 'Offline'}
+                </span>
+              </button>
+            )}
+            <ThemeToggle variant="surface" />
+            <button
+              type="button"
+              onClick={() => setCashier(null)}
+              className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-velora-cloud hover:bg-rose-50 hover:text-rose-600 text-velora-slate border border-velora-border transition-colors"
+              title="Kunci / Ganti Kasir"
+              aria-label="Kunci / Ganti Kasir"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
