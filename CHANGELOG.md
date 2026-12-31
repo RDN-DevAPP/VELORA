@@ -1,5 +1,11 @@
 # CHANGELOG — VELORA
 
+## [1.0.6] — 2026-12-31
+- Standar harga menu/produk kini **sudah termasuk PBJT (`inclusive`)** (termasuk migrasi otomatis V7 untuk database yang sudah terpasang).
+- Perbaikan izin kamera Android (`android.permission.CAMERA` di `AndroidManifest.xml` + permintaan izin runtime di `MainActivity.kt`) agar fitur Scan QR langsung berjalan.
+- Penambahan ikon otomatis sesuai nama menu & kategori (`ProductIconBadge`) di layar Kasir POS dan Manajemen Produk.
+- Perbaikan tombol aksi & footer modal menjadi rata kiri-kanan penuh (`full-width`) dan simetris, serta penguncian `overflow-x: hidden` agar tampilan mobile tidak bergeser ke kanan.
+
 ## [1.0.5] — 2026-12-30
 - Redesain antarmuka **VELORA (Owner Hub & Kasir POS)** ke gaya **minimalis modern bertema terang** (Cloud White `#F5F7FA`, permukaan Pure White `#FFFFFF`, sidebar Owner putih bersih dengan pill aktif `#E6F7F4`, radius `rounded-2xl` / `rounded-xl`, serta tanpa gradien berat).
 - Penamaan seluruh file installer rilis kini menyertakan nomor versi (`VELORA-v1.0.5-...`).
