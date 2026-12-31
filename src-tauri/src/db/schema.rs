@@ -407,7 +407,7 @@ pub const DEFAULT_APP_CONFIG: &[(&str, &str)] = &[
     ("business_name", ""),
     ("npwpd", ""),
     ("pbjt_rate", "10.0"),
-    ("pbjt_mode", "exclusive"),
+    ("pbjt_mode", "inclusive"),
     ("gov_server_url", ""),
     ("gov_api_token", ""),
     ("gov_region_name", ""),

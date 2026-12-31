@@ -57,6 +57,10 @@ pub fn init_db(db_path: &Path) -> SqlResult<Connection> {
         )?;
     }
 
+    let current_ver: i64 = conn
+        .pragma_query_value(None, "user_version", |r| r.get(0))
+        .unwrap_or(0);
+
     // Seed nilai default app_config jika belum ada
     for (key, default_val) in schema::DEFAULT_APP_CONFIG {
         conn.execute(
@@ -65,7 +69,15 @@ pub fn init_db(db_path: &Path) -> SqlResult<Connection> {
         )?;
     }
 
-    conn.pragma_update(None, "user_version", 6)?;
+    // Migrasi V7: harga produk sudah termasuk PBJT (inclusive) sebagai standar
+    if current_ver < 7 {
+        let _ = conn.execute(
+            "UPDATE app_config SET value = 'inclusive' WHERE key = 'pbjt_mode' AND value = 'exclusive'",
+            [],
+        );
+    }
+
+    conn.pragma_update(None, "user_version", 7)?;
 
     Ok(conn)
 }
@@ -241,7 +253,7 @@ mod tests {
         assert_eq!(cfg.get("is_onboarded").map(String::as_str), Some("false"));
         assert_eq!(cfg.get("business_tier").map(String::as_str), Some("lite"));
         assert_eq!(cfg.get("pbjt_rate").map(String::as_str), Some("10.0"));
-        assert_eq!(cfg.get("pbjt_mode").map(String::as_str), Some("exclusive"));
+        assert_eq!(cfg.get("pbjt_mode").map(String::as_str), Some("inclusive"));
         assert_eq!(cfg.get("gov_paired").map(String::as_str), Some("0"));
 
         drop(conn);

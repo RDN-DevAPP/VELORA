@@ -131,7 +131,7 @@ export const VeloraTaxPage: React.FC = () => {
                 Sektor: {summary?.pbjtSector || 'Makanan & Minuman'}
               </Badge>
               <Badge variant="neutral" size="sm" className="tabular-nums-velora">
-                Tarif {formatPercent(summary?.pbjtRate ?? 10)} ({summary?.pbjtMode || 'exclusive'})
+                Tarif {formatPercent(summary?.pbjtRate ?? 10)} ({summary?.pbjtMode === 'exclusive' ? 'Exclusive' : 'Termasuk Harga'})
               </Badge>
             </div>
             <p className="text-xs text-velora-muted font-medium pt-1">
@@ -145,18 +145,19 @@ export const VeloraTaxPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 sm:flex sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
             <div className="flex items-center gap-2 px-3 h-10 rounded-xl bg-velora-cloud border border-velora-border">
-              <Calendar className="h-4 w-4 text-velora-blue" />
+              <Calendar className="h-4 w-4 text-velora-blue shrink-0" />
               <input
                 type="month"
                 value={periodMonth}
                 onChange={(e) => setPeriodMonth(e.target.value)}
-                className="bg-transparent text-xs font-bold text-velora-navy focus:outline-none tabular-nums-velora"
+                className="bg-transparent text-xs font-bold text-velora-navy focus:outline-none tabular-nums-velora w-full"
               />
             </div>
             <Button
               variant="outline"
+              className="w-full sm:w-auto"
               leftIcon={<Download className="h-4 w-4 text-velora-blue" />}
               onClick={() => void handleExportCsv()}
             >

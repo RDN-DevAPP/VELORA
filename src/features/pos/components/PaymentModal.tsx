@@ -126,7 +126,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         </div>
 
         {/* Pilihan Metode */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(
             [
               { id: 'cash', label: 'Tunai', Icon: Banknote },
@@ -139,13 +139,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               key={id}
               type="button"
               onClick={() => setMethod(id)}
-              className={`py-3 px-2 rounded-[10px] border-2 flex flex-col items-center gap-1.5 text-xs font-bold transition-all ${
+              className={`min-h-[68px] py-3 px-2 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 text-xs font-bold transition-all ${
                 method === id
                   ? 'border-velora-teal bg-velora-teal-soft text-velora-navy'
                   : 'border-velora-border bg-white text-velora-slate hover:border-slate-300'
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-5 w-5 shrink-0" />
               <span>{label}</span>
             </button>
           ))}
@@ -163,11 +163,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               className="text-xl font-extrabold tabular-nums-velora h-12"
             />
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               <button
                 type="button"
                 onClick={() => setCashInput(String(Math.round(grandTotal)))}
-                className="py-2.5 rounded-[8px] bg-velora-teal text-white text-xs font-bold hover:bg-velora-teal-hover"
+                className="min-h-[42px] px-2 py-2 rounded-xl bg-velora-teal text-white text-xs font-bold flex items-center justify-center text-center hover:bg-velora-teal-hover"
               >
                 Uang Pas
               </button>
@@ -176,7 +176,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   key={amt}
                   type="button"
                   onClick={() => setCashInput(String(amt))}
-                  className="py-2.5 rounded-[8px] border border-velora-border bg-velora-cloud hover:bg-slate-200/70 text-xs font-bold text-velora-navy tabular-nums-velora"
+                  className="min-h-[42px] px-2 py-2 rounded-xl border border-velora-border bg-velora-cloud hover:bg-slate-200/70 text-xs font-bold text-velora-navy flex items-center justify-center text-center tabular-nums-velora"
                 >
                   {(amt / 1000).toFixed(0)}rb
                 </button>

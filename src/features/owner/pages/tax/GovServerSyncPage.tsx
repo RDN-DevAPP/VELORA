@@ -355,6 +355,7 @@ export const GovServerSyncPage: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
+              className="w-full sm:w-auto"
               isLoading={pairing}
               leftIcon={<Link2 className="h-4 w-4" />}
             >

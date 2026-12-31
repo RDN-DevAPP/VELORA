@@ -96,7 +96,7 @@ fn build_app_state(conn: &Connection, db_path: &str) -> Result<AppStateResponse,
     let pbjt_mode = cfg_map
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
     let gov_server_url = cfg_map.get("gov_server_url").cloned().unwrap_or_default();
     let gov_paired = cfg_map
         .get("gov_paired")
@@ -220,7 +220,7 @@ pub fn complete_onboarding_owner(
         .as_deref()
         .map(|s| s.trim().to_lowercase())
         .filter(|s| s == "exclusive" || s == "inclusive")
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let pos_mode = crate::commands::pos_modes::normalize_pos_mode(
         payload.pos_mode.as_deref().unwrap_or("fnb"),

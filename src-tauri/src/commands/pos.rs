@@ -533,7 +533,7 @@ pub fn get_pos_catalog(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let categories: Vec<PosCategoryDto> = conn
         .prepare(
@@ -888,7 +888,7 @@ pub fn calculate_cart_totals(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     Ok(compute_totals_internal(&items, discount_amount, pbjt_rate, &pbjt_mode))
 }
@@ -929,7 +929,7 @@ pub(crate) fn create_transaction_with_conn(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let totals = compute_totals_internal(&payload.items, payload.discount_amount, pbjt_rate, &pbjt_mode);
 
@@ -1134,7 +1134,7 @@ pub fn list_today_transactions(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let today_prefix = format!("VLR-{}-%", chrono::Utc::now().format("%Y%m%d"));
 

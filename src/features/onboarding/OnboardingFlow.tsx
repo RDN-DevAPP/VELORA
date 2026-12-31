@@ -100,7 +100,7 @@ export const OnboardingFlow: React.FC = () => {
         businessName: businessName.trim(),
         outletName: outletName.trim(),
         pbjtRate: parsedRate,
-        pbjtMode: 'exclusive',
+        pbjtMode: 'inclusive',
         ownerName: ownerName.trim(),
         ownerPin,
         businessTier,

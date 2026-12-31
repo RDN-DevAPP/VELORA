@@ -395,7 +395,7 @@ async fn pair_handler(State(db): State<DbState>, Json(req): Json<PairRequest>) -
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let device_id = uuid::Uuid::new_v4().to_string();
     let device_token = generate_device_token();
@@ -601,7 +601,7 @@ async fn sync_bootstrap_handler(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let outlet = match conn.query_row(
         "SELECT id, name, address, phone, COALESCE(pos_mode, 'fnb') FROM outlets WHERE id = ?1",

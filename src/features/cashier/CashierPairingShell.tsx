@@ -263,7 +263,7 @@ export const CashierPairingShell: React.FC = () => {
               </div>
 
               {lastSyncResult && (
-                <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="p-2.5 rounded-[10px] bg-velora-teal-soft/60">
                     <p className="font-display text-base font-extrabold text-velora-navy tabular-nums-velora">
                       {lastSyncResult.syncedCategories}
@@ -311,8 +311,8 @@ export const CashierPairingShell: React.FC = () => {
           ) : (
             /* Layar Pairing Kasir Client */
             <Card elevated padding="lg" className="space-y-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0">
                   <Badge variant="teal" size="sm" className="mb-1.5">
                     Pairing LAN Offline-First
                   </Badge>
@@ -325,8 +325,9 @@ export const CashierPairingShell: React.FC = () => {
                 </div>
                 <Button
                   variant="outline"
-                  size="sm"
-                  leftIcon={<QrCode className="h-4 w-4" />}
+                  size="md"
+                  className="w-full sm:w-auto shrink-0"
+                  leftIcon={<QrCode className="h-4 w-4 text-velora-teal" />}
                   onClick={() => setQrModalOpen(true)}
                 >
                   Scan QR
@@ -402,8 +403,8 @@ export const CashierPairingShell: React.FC = () => {
               )}
 
               <form onSubmit={handlePairSubmit} className="space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
                     <Input
                       label="IP Owner Hub *"
                       placeholder="192.168.1.10"

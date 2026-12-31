@@ -104,9 +104,10 @@ export const DashboardPage: React.FC = () => {
               dana titipan PBJT.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 w-full md:w-auto shrink-0">
             <Button
               variant="outline"
+              className="w-full md:w-auto"
               leftIcon={<ShoppingBag className="h-4 w-4 text-velora-teal" />}
               onClick={() => navigate('/pos')}
             >
@@ -114,6 +115,7 @@ export const DashboardPage: React.FC = () => {
             </Button>
             <Button
               variant="primary"
+              className="w-full md:w-auto"
               onClick={() => navigate('/pengaturan')}
               rightIcon={<ArrowUpRight className="h-4 w-4" />}
             >

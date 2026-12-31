@@ -19,6 +19,7 @@ import {
   Modal,
 } from '@/components/ui';
 import { formatIDR } from '@/lib/format';
+import { ProductIconBadge } from '@/lib/productIcon';
 import {
   ipcAdjustProductStock,
   ipcCreateCategory,
@@ -234,10 +235,11 @@ export const LiteProductsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-2 w-full lg:w-auto shrink-0">
             <Button
               variant="outline"
-              size="sm"
+              size="md"
+              className="w-full lg:w-auto"
               leftIcon={<Upload className="h-4 w-4 text-velora-teal" />}
               onClick={() => {
                 setImportSuccess(null);
@@ -248,7 +250,8 @@ export const LiteProductsPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              size="md"
+              className="w-full lg:w-auto"
               leftIcon={<FolderPlus className="h-4 w-4" />}
               onClick={() => setCatModalOpen(true)}
             >
@@ -256,7 +259,8 @@ export const LiteProductsPage: React.FC = () => {
             </Button>
             <Button
               variant="primary"
-              size="sm"
+              size="md"
+              className="w-full lg:w-auto"
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={openAddProduct}
             >
@@ -325,10 +329,15 @@ export const LiteProductsPage: React.FC = () => {
                       {p.sku || '-'}
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-velora-navy">{p.name}</p>
-                      <p className="text-[11px] text-velora-muted tabular-nums-velora">
-                        HPP: {formatIDR(p.costPrice)}
-                      </p>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <ProductIconBadge name={p.name} categoryName={p.categoryName} size="sm" />
+                        <div className="min-w-0">
+                          <p className="font-bold text-velora-navy truncate">{p.name}</p>
+                          <p className="text-[11px] text-velora-muted tabular-nums-velora">
+                            HPP: {formatIDR(p.costPrice)}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3.5 px-4">
                       <Badge variant="neutral" size="sm">

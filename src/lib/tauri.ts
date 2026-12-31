@@ -35,7 +35,7 @@ function getBrowserFallbackState(): AppStateResponse {
       businessName: '',
       npwpd: '',
       pbjtRate: 10.0,
-      pbjtMode: 'exclusive',
+      pbjtMode: 'inclusive',
       govServerUrl: '',
       govPaired: false,
       hubIp: '',
@@ -90,7 +90,7 @@ export async function ipcCompleteOnboardingOwner(
       businessName: payload.businessName.trim(),
       npwpd: payload.npwpd?.trim() ?? '',
       pbjtRate: payload.pbjtRate,
-      pbjtMode: payload.pbjtMode ?? 'exclusive',
+      pbjtMode: payload.pbjtMode ?? 'inclusive',
     },
   };
   saveBrowserFallbackState(next);

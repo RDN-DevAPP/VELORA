@@ -183,7 +183,7 @@ pub fn get_tax_wallet_summary(
     let pbjt_mode = cfg
         .get("pbjt_mode")
         .cloned()
-        .unwrap_or_else(|| "exclusive".to_string());
+        .unwrap_or_else(|| "inclusive".to_string());
 
     let outlet_label = match &opt_outlet {
         Some(oid) => conn

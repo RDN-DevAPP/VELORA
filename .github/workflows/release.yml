@@ -143,24 +143,89 @@ jobs:
           mkdir -p src-tauri/gen/android/app/src/main/java/id/velora/app
           cp /tmp/velora-android-custom/HubForegroundService.kt src-tauri/gen/android/app/src/main/java/id/velora/app/ || true
 
-          # Aktifkan shrinkResources, kompresi native jniLibs (.so), dan hapus debug symbols di build.gradle.kts
+          # Suntikkan izin CAMERA, jaringan LAN/mDNS, cleartextTraffic, dan HubForegroundService ke AndroidManifest.xml
           python3 - <<'PY'
           from pathlib import Path
+
+          manifest = Path("src-tauri/gen/android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+
+          perms = [
+              "android.permission.CAMERA",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.ACCESS_WIFI_STATE",
+              "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+              "android.permission.BLUETOOTH_CONNECT",
+              "android.permission.BLUETOOTH_SCAN",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.WAKE_LOCK",
+          ]
+          inject_lines = []
+          for p in perms:
+              if p not in text:
+                  inject_lines.append(f'    <uses-permission android:name="{p}" />')
+          if "android.hardware.camera" not in text:
+              inject_lines.append('    <uses-feature android:name="android.hardware.camera" android:required="false" />')
+              inject_lines.append('    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />')
+
+          if inject_lines and "<application" in text:
+              text = text.replace("<application", "\n".join(inject_lines) + "\n    <application", 1)
+
+          if "usesCleartextTraffic" not in text and "<application" in text:
+              text = text.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+
+          if "HubForegroundService" not in text and "</application>" in text:
+              service_xml = (
+                  '        <service\n'
+                  '            android:name=".HubForegroundService"\n'
+                  '            android:enabled="true"\n'
+                  '            android:exported="false"\n'
+                  '            android:foregroundServiceType="dataSync" />\n'
+              )
+              text = text.replace("</application>", service_xml + "    </application>", 1)
+
+          manifest.write_text(text, encoding="utf-8")
+
+          # Pastikan MainActivity meminta izin runtime CAMERA saat aplikasi dibuka agar Scan QR langsung bekerja
+          main_act = Path("src-tauri/gen/android/app/src/main/java/id/velora/app/MainActivity.kt")
+          main_act.write_text(
+              """package id.velora.app
+
+          import android.Manifest
+          import android.content.pm.PackageManager
+          import android.os.Bundle
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+
+          class MainActivity : TauriActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 1001)
+                  }
+              }
+          }
+          """.replace("\n          ", "\n"),
+              encoding="utf-8",
+          )
+
           gradle = Path("src-tauri/gen/android/app/build.gradle.kts")
-          text = gradle.read_text(encoding="utf-8")
-          if "isShrinkResources" not in text and "isMinifyEnabled = true" in text:
-              text = text.replace(
+          gtext = gradle.read_text(encoding="utf-8")
+          if "isShrinkResources" not in gtext and "isMinifyEnabled = true" in gtext:
+              gtext = gtext.replace(
                   "isMinifyEnabled = true",
                   "isMinifyEnabled = true\n            isShrinkResources = true\n            ndk {\n                debugSymbolLevel = \"NONE\"\n            }",
                   1,
               )
-          if "useLegacyPackaging" not in text and "android {" in text:
-              text = text.replace(
+          if "useLegacyPackaging" not in gtext and "android {" in gtext:
+              gtext = gtext.replace(
                   "android {",
                   "android {\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }",
                   1,
               )
-          gradle.write_text(text, encoding="utf-8")
+          gradle.write_text(gtext, encoding="utf-8")
           PY
 
           # Build RELEASE APK (tanpa --debug) khusus arsitektur ARM nyata (64-bit & 32-bit)

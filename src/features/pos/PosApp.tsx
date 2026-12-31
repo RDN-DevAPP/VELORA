@@ -25,6 +25,7 @@ import { VeloraLogo } from '@/components/brand/VeloraLogo';
 import { getPosModeMeta } from '@/components/pos/PosModeSelector';
 import { Badge, Button, Card, Input, Modal, ThemeToggle } from '@/components/ui';
 import { formatIDR, formatPercent } from '@/lib/format';
+import { ProductIconBadge, resolveProductIconStyle } from '@/lib/productIcon';
 import {
   ipcHotelCompleteCheckout,
   ipcRentalCompleteCheckout,
@@ -190,7 +191,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
         discountAmount: 0,
         netAmount: 0,
         pbjtRate: catalog?.pbjtRate ?? 10,
-        pbjtMode: catalog?.pbjtMode ?? 'exclusive',
+        pbjtMode: catalog?.pbjtMode ?? 'inclusive',
         pbjtAmount: 0,
         grandTotal: 0,
       });
@@ -441,7 +442,7 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
   }
 
   return (
-    <div className="min-h-screen bg-velora-cloud flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-velora-cloud flex flex-col">
       {/* Mandatory Open Shift Modal */}
       <OpenShiftModal
         open={!activeShift}
@@ -691,20 +692,24 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
               >
                 Semua Menu ({catalog?.products.length ?? 0})
               </button>
-              {(catalog?.categories ?? []).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                    selectedCategoryId === cat.id
-                      ? 'bg-velora-teal-soft text-velora-navy ring-1 ring-velora-teal/35 shadow-sm'
-                      : 'bg-white border border-velora-border text-velora-slate hover:bg-velora-cloud hover:text-velora-navy'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              ))}
+              {(catalog?.categories ?? []).map((cat) => {
+                const { Icon: CatIcon, iconClass } = resolveProductIconStyle(cat.name);
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategoryId(cat.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all ${
+                      selectedCategoryId === cat.id
+                        ? 'bg-velora-teal-soft text-velora-navy ring-1 ring-velora-teal/35 shadow-sm'
+                        : 'bg-white border border-velora-border text-velora-slate hover:bg-velora-cloud hover:text-velora-navy'
+                    }`}
+                  >
+                    <CatIcon className={`h-3.5 w-3.5 shrink-0 ${iconClass}`} />
+                    <span>{cat.name}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Grid Kartu Produk Ramah Sentuh */}
@@ -728,35 +733,41 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
               </Card>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-                {filteredProducts.map((product) => (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => addProductToCart(product)}
-                    className="text-left p-4 rounded-2xl bg-white border border-velora-border shadow-sm hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[120px] min-w-0"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-1.5">
-                        <span className="text-[10px] font-mono text-velora-muted truncate">
-                          {product.sku || 'SKU'}
-                        </span>
-                        <Badge
-                          variant={product.stock > 5 ? 'neutral' : 'amber'}
-                          size="sm"
-                          className="tabular-nums-velora shrink-0"
-                        >
-                          Stok {product.stock}
-                        </Badge>
+                {filteredProducts.map((product) => {
+                  const catName = catalog?.categories.find((c) => c.id === product.categoryId)?.name;
+                  return (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={() => addProductToCart(product)}
+                      className="text-left p-3.5 sm:p-4 rounded-2xl bg-white border border-velora-border shadow-sm hover:border-velora-teal hover:shadow-velora-card active:scale-[0.98] transition-all flex flex-col justify-between min-h-[132px] min-w-0"
+                    >
+                      <div className="min-w-0 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <ProductIconBadge name={product.name} categoryName={catName} size="md" />
+                          <Badge
+                            variant={product.stock > 5 ? 'neutral' : 'amber'}
+                            size="sm"
+                            className="tabular-nums-velora shrink-0"
+                          >
+                            Stok {product.stock}
+                          </Badge>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-display text-sm font-bold text-velora-navy line-clamp-2 leading-snug">
+                            {product.name}
+                          </p>
+                          <span className="text-[10px] font-mono text-velora-muted block truncate mt-0.5">
+                            {product.sku || 'SKU'}
+                          </span>
+                        </div>
                       </div>
-                      <p className="font-display text-sm font-bold text-velora-navy line-clamp-2 leading-snug">
-                        {product.name}
+                      <p className="font-display text-sm sm:text-base font-extrabold text-velora-teal tabular-nums-velora mt-2.5">
+                        {formatIDR(product.price)}
                       </p>
-                    </div>
-                    <p className="font-display text-sm sm:text-base font-extrabold text-velora-teal tabular-nums-velora mt-3">
-                      {formatIDR(product.price)}
-                    </p>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -909,8 +920,9 @@ export const PosApp: React.FC<PosAppProps> = ({ onBackToOwner }) => {
                 )}
                 <div className="flex justify-between text-velora-blue font-semibold">
                   <span>
-                    PBJT ({formatPercent(totals?.pbjtRate ?? catalog?.pbjtRate ?? 10)}{' '}
-                    {totals?.pbjtMode === 'inclusive' ? 'Inclusive' : 'Exclusive'})
+                    {totals?.pbjtMode === 'exclusive'
+                      ? `PBJT (${formatPercent(totals?.pbjtRate ?? catalog?.pbjtRate ?? 10)} Exclusive)`
+                      : `Termasuk PBJT (${formatPercent(totals?.pbjtRate ?? catalog?.pbjtRate ?? 10)})`}
                   </span>
                   <span>{formatIDR(totals?.pbjtAmount ?? 0)}</span>
                 </div>
