@@ -56,6 +56,7 @@ pub fn run() {
             commands::app::complete_onboarding_owner,
             commands::app::complete_onboarding_cashier_init,
             commands::app::toggle_business_tier,
+            commands::app::open_external_url,
             // Fase 2
             commands::hub::get_hub_status,
             commands::hub::restart_hub_server,

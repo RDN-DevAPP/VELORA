@@ -237,3 +237,11 @@ export async function ipcCheckHubConnection(): Promise<HubConnectionCheckDto> {
     error: 'Browser preview mode',
   };
 }
+
+export async function ipcOpenExternalUrl(url: string): Promise<void> {
+  if (isTauriRuntime()) {
+    await invoke<void>('open_external_url', { url });
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
