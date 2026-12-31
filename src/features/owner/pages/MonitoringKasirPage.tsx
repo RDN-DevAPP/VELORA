@@ -205,25 +205,28 @@ export const MonitoringKasirPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full lg:w-auto">
+          <div className="grid grid-cols-2 gap-2 w-full lg:w-auto">
             <Button
               variant="outline"
               size="md"
               fullWidth
+              className="px-2.5"
               isLoading={isMutating}
               leftIcon={<RefreshCw className="h-4 w-4" />}
               onClick={handleRestartHub}
             >
-              Restart Hub
+              <span className="truncate">Restart Hub</span>
             </Button>
             <Button
               variant="primary"
               size="md"
               fullWidth
+              className="px-2.5"
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={handleOpenPairingModal}
             >
-              Tambah Perangkat Kasir (QR Pairing)
+              <span className="truncate sm:hidden">Tambah Kasir</span>
+              <span className="hidden sm:inline">Tambah Perangkat Kasir (QR Pairing)</span>
             </Button>
           </div>
         </div>

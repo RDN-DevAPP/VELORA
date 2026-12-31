@@ -19,9 +19,11 @@ export const Card: React.FC<CardProps> = ({
   children,
   ...props
 }) => {
+  const hasCustomBg = /\bbg-/.test(className);
+
   return (
     <div
-      className={`bg-velora-surface border border-velora-border rounded-2xl ${
+      className={`${hasCustomBg ? '' : 'bg-velora-surface'} border border-velora-border rounded-2xl ${
         elevated ? 'shadow-sm' : 'shadow-velora-sm'
       } ${paddingClasses[padding]} ${className}`}
       {...props}

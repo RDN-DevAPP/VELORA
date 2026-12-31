@@ -134,33 +134,36 @@ export const LiteCashbookPage: React.FC = () => {
           <span>Data Keuangan Privat (Tersimpan Lokal — Tidak Pernah Dikirim ke Server Pemda)</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 w-full lg:w-auto">
           <Button
             variant="outline"
-            size="md"
+            size="sm"
             fullWidth
-            leftIcon={<Download className="h-4 w-4" />}
+            className="h-10 px-2 sm:px-3.5"
+            leftIcon={<Download className="h-3.5 w-3.5" />}
             onClick={() => void handleExportCsv()}
           >
-            Ekspor CSV
+            <span className="truncate">CSV</span>
           </Button>
           <Button
             variant="secondary"
-            size="md"
+            size="sm"
             fullWidth
-            leftIcon={<Plus className="h-4 w-4" />}
+            className="h-10 px-2 sm:px-3.5"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => openModal('in')}
           >
-            + Pemasukan Lain
+            <span className="truncate">Masuk</span>
           </Button>
           <Button
             variant="primary"
-            size="md"
+            size="sm"
             fullWidth
-            leftIcon={<Plus className="h-4 w-4" />}
+            className="h-10 px-2 sm:px-3.5"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => openModal('out')}
           >
-            + Catat Pengeluaran
+            <span className="truncate">Keluar</span>
           </Button>
         </div>
       </div>

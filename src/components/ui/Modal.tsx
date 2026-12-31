@@ -62,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="px-4 sm:px-6 py-4 sm:py-5 overflow-y-auto flex-1 min-h-0">{children}</div>
 
         {footer && (
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-velora-cloud/70 border-t border-velora-border flex flex-col-reverse sm:flex-row items-stretch gap-2.5 shrink-0 [&>button]:w-full sm:[&>button]:flex-1">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-velora-cloud/70 border-t border-velora-border flex flex-row items-stretch gap-2 shrink-0 [&>button]:flex-1 [&>button]:min-w-0">
             {footer}
           </div>
         )}

@@ -104,53 +104,61 @@ export const DashboardPage: React.FC = () => {
               dana titipan PBJT.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:items-center gap-2.5 w-full md:w-auto shrink-0">
+          <div className="grid grid-cols-2 md:flex md:items-center gap-2 w-full md:w-auto shrink-0">
             <Button
               variant="outline"
-              className="w-full md:w-auto"
+              size="md"
+              className="w-full md:w-auto px-3"
               leftIcon={<ShoppingBag className="h-4 w-4 text-velora-teal" />}
               onClick={() => navigate('/pos')}
             >
-              Buka VELORA POS
+              <span className="truncate">VELORA POS</span>
             </Button>
             <Button
               variant="primary"
-              className="w-full md:w-auto"
+              size="md"
+              className="w-full md:w-auto px-3"
               onClick={() => navigate('/pengaturan')}
               rightIcon={<ArrowUpRight className="h-4 w-4" />}
             >
-              Pengaturan
+              <span className="truncate">Pengaturan</span>
             </Button>
           </div>
         </div>
       </Card>
 
-      {/* Filter Cepat Rentang Waktu */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-[12px] bg-white border border-velora-border shadow-velora-sm">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPreset(p.id)}
-              className={`px-3.5 py-2 rounded-[9px] text-xs font-bold transition-all ${
-                preset === p.id
-                  ? 'bg-velora-navy text-white shadow-sm'
-                  : 'text-velora-slate hover:text-velora-navy hover:bg-velora-cloud'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+      {/* Filter Cepat Rentang Waktu + Perbarui Data (1 Baris Mepet Kiri-Kanan) */}
+      <div className="w-full flex items-center gap-1.5 sm:gap-2">
+        <div className="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl bg-white border border-velora-border shadow-sm min-w-0">
+          {PRESETS.map((p) => {
+            const shortLabel = p.label.startsWith('7 Hari') ? '7 Hari' : p.label;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPreset(p.id)}
+                className={`h-9 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all truncate ${
+                  preset === p.id
+                    ? 'bg-velora-navy text-white shadow-sm'
+                    : 'text-velora-slate hover:text-velora-navy hover:bg-velora-cloud'
+                }`}
+              >
+                <span className="sm:hidden">{shortLabel}</span>
+                <span className="hidden sm:inline">{p.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <Button
           variant="outline"
           size="sm"
+          className="h-[46px] px-2.5 sm:px-3.5 shrink-0"
           leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />}
           onClick={() => void loadSummary(preset)}
         >
-          Perbarui Data
+          <span className="sm:hidden text-[11px]">Perbarui</span>
+          <span className="hidden sm:inline">Perbarui Data</span>
         </Button>
       </div>
 

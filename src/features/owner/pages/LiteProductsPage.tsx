@@ -235,36 +235,36 @@ export const LiteProductsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-2 w-full lg:w-auto shrink-0">
+          <div className="grid grid-cols-3 lg:flex lg:items-center gap-1.5 sm:gap-2 w-full lg:w-auto shrink-0">
             <Button
               variant="outline"
-              size="md"
-              className="w-full lg:w-auto"
-              leftIcon={<Upload className="h-4 w-4 text-velora-teal" />}
+              size="sm"
+              className="w-full lg:w-auto h-10 px-2 sm:px-3.5"
+              leftIcon={<Upload className="h-3.5 w-3.5 text-velora-teal" />}
               onClick={() => {
                 setImportSuccess(null);
                 setImportModalOpen(true);
               }}
             >
-              Import CSV
+              <span className="truncate">Import</span>
             </Button>
             <Button
               variant="outline"
-              size="md"
-              className="w-full lg:w-auto"
-              leftIcon={<FolderPlus className="h-4 w-4" />}
+              size="sm"
+              className="w-full lg:w-auto h-10 px-2 sm:px-3.5"
+              leftIcon={<FolderPlus className="h-3.5 w-3.5" />}
               onClick={() => setCatModalOpen(true)}
             >
-              + Kategori
+              <span className="truncate">Kategori</span>
             </Button>
             <Button
               variant="primary"
-              size="md"
-              className="w-full lg:w-auto"
-              leftIcon={<Plus className="h-4 w-4" />}
+              size="sm"
+              className="w-full lg:w-auto h-10 px-2 sm:px-3.5"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
               onClick={openAddProduct}
             >
-              + Tambah Produk
+              <span className="truncate">Produk</span>
             </Button>
           </div>
         </div>
