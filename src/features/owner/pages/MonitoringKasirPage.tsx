@@ -205,10 +205,11 @@ export const MonitoringKasirPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full lg:w-auto">
             <Button
               variant="outline"
               size="md"
+              fullWidth
               isLoading={isMutating}
               leftIcon={<RefreshCw className="h-4 w-4" />}
               onClick={handleRestartHub}
@@ -218,6 +219,7 @@ export const MonitoringKasirPage: React.FC = () => {
             <Button
               variant="primary"
               size="md"
+              fullWidth
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={handleOpenPairingModal}
             >

@@ -134,10 +134,11 @@ export const LiteCashbookPage: React.FC = () => {
           <span>Data Keuangan Privat (Tersimpan Lokal — Tidak Pernah Dikirim ke Server Pemda)</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
           <Button
             variant="outline"
-            size="sm"
+            size="md"
+            fullWidth
             leftIcon={<Download className="h-4 w-4" />}
             onClick={() => void handleExportCsv()}
           >
@@ -145,7 +146,8 @@ export const LiteCashbookPage: React.FC = () => {
           </Button>
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
+            fullWidth
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => openModal('in')}
           >
@@ -153,7 +155,8 @@ export const LiteCashbookPage: React.FC = () => {
           </Button>
           <Button
             variant="primary"
-            size="sm"
+            size="md"
+            fullWidth
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => openModal('out')}
           >
@@ -366,11 +369,11 @@ export const LiteCashbookPage: React.FC = () => {
             onChange={(e) => setNote(e.target.value)}
           />
 
-          <div className="pt-2 flex justify-end gap-2.5">
-            <Button variant="outline" onClick={() => setModalType(null)}>
+          <div className="pt-2 grid grid-cols-2 gap-2.5 w-full">
+            <Button variant="outline" fullWidth onClick={() => setModalType(null)}>
               Batal
             </Button>
-            <Button type="submit" variant="primary" isLoading={saving}>
+            <Button type="submit" variant="primary" fullWidth isLoading={saving}>
               Simpan ke Buku Kas
             </Button>
           </div>

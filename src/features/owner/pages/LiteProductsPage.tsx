@@ -286,10 +286,11 @@ export const LiteProductsPage: React.FC = () => {
               Tambahkan kategori dan produk pertama Anda secara manual atau unggah sekaligus
               menggunakan template CSV.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md mx-auto pt-1">
               <Button
                 variant="outline"
-                size="sm"
+                size="md"
+                fullWidth
                 leftIcon={<Upload className="h-4 w-4 text-velora-teal" />}
                 onClick={() => {
                   setImportSuccess(null);
@@ -300,7 +301,8 @@ export const LiteProductsPage: React.FC = () => {
               </Button>
               <Button
                 variant="primary"
-                size="sm"
+                size="md"
+                fullWidth
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openAddProduct}
               >

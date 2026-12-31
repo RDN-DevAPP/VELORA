@@ -287,7 +287,7 @@ export const GovServerSyncPage: React.FC = () => {
 
       {/* Form Pairing Server Pemda */}
       <Card elevated padding="lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
           <div className="flex items-center gap-2 min-w-0">
             <Landmark className="h-5 w-5 text-velora-blue shrink-0" />
             <h3 className="font-display text-base font-extrabold text-velora-navy">
@@ -297,7 +297,8 @@ export const GovServerSyncPage: React.FC = () => {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="md"
+            className="w-full sm:w-auto"
             leftIcon={<QrCode className="h-4 w-4 text-velora-teal" />}
             onClick={() => setQrScannerOpen(true)}
           >
@@ -351,11 +352,12 @@ export const GovServerSyncPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div>
             <Button
               type="submit"
               variant="primary"
-              className="w-full sm:w-auto"
+              size="lg"
+              fullWidth
               isLoading={pairing}
               leftIcon={<Link2 className="h-4 w-4" />}
             >
